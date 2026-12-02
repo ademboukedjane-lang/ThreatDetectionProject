@@ -11,14 +11,14 @@ public class main {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             
-            // 1. نستعملو الكلاس الحقيقي اللي لقيناه في الصورة
+            int workerCount = 4;
             ThreatAnalyze analyzer = new RuleBasedAnalyzer();
             
-            // 2. نعطوه للـ Coordinator
-            ScanCoordinator coordinator = new ScanCoordinator(analyzer);
+            // Coordinator
+            ScanCoordinator coordinator = new ScanCoordinator(analyzer,workerCount);
             
-            // 3. نفتحو الواجهة
-            MainWindow window = new MainWindow(coordinator, 4);
+            
+            MainWindow window = new MainWindow(coordinator, workerCount);
             window.setVisible(true);
             
         });

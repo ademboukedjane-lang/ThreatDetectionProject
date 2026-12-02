@@ -25,7 +25,7 @@ public class RuleBasedAnalyzer implements ThreatAnalyze {
 
     public RuleBasedAnalyzer() {
 
-        rules = Arrays.asList(
+        rules = List.of(                // Array.asList()//
             new HttpOnlyRule(),
             new IpHostRule(),
             new MisleadingSubdomainRule(),
@@ -41,16 +41,16 @@ public class RuleBasedAnalyzer implements ThreatAnalyze {
     @Override
     public ScanResult analyze(ScanItem item) {
 
-        if (item == null) {
-            throw new IllegalArgumentException("Item cannot be null");
-        }
-        if (item.getType() == null) {
-            return ScanResult.notVerified(item, "Input type is missing");
-        }
-
-        if (item.getContent() == null || item.getContent().trim().isEmpty()) {
-            return ScanResult.notVerified(item, "Input content is empty");
-        }
+//        if (item == null) {
+//            throw new IllegalArgumentException("Item cannot be null");
+//        }
+//        if (item.getType() == null) {
+//            return ScanResult.notVerified(item, "Input type is missing");
+//        }
+//
+//        if (item.getContent() == null || item.getContent().trim().isEmpty()) {
+//            return ScanResult.notVerified(item, "Input content is empty");
+//        }
 
         int score = 0;
 

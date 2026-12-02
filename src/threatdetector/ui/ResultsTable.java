@@ -53,6 +53,8 @@ public class ResultsTable extends RoundedPanel {
     private final JTable table;
     private final JLabel counter = new JLabel("0 / 0");
     private final GlobalBar globalBar = new GlobalBar();
+    private final JLabel analyzedCounter = new JLabel("0 / 0");
+    private final GlobalBar analyzedBar = new GlobalBar();
     private final GlowButton clearButton = new GlowButton("Clear", false);
 
     private TableRowSorter<Model> sorter;
@@ -79,8 +81,14 @@ public class ResultsTable extends RoundedPanel {
 
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         right.setOpaque(false);
+        right.add(new JLabel("Tasks:"));
         right.add(counter);
         right.add(globalBar);
+
+        right.add(new JLabel("Analyzed:"));
+        right.add(analyzedCounter);
+        right.add(analyzedBar);
+
         right.add(clearButton);
 
         JPanel head = new JPanel(new BorderLayout());
@@ -238,14 +246,30 @@ public class ResultsTable extends RoundedPanel {
         rowScanListener = c == null ? i -> {} : c;
     }
 
-    /** Rows that were added but never scanned. */
+    
+    /** Rows that were never scanned or whose scan was cancelled. */
     public List<ScanItem> pendingItems() {
+
         List<ScanItem> list = new ArrayList<>();
+
         for (Row r : model.rows) {
-            if (r.result == null && !r.queued && r.status == ScanStatus.PENDING) {
+
+            boolean neverScanned =
+                    r.result == null
+                    && !r.queued
+                    && r.status == ScanStatus.PENDING;
+
+            boolean wasCancelled =
+                    r.result != null
+                    && !r.queued
+                    && r.result.getStatus() == ScanStatus.FAILED
+                    && r.result.getReasons().contains("Scan cancelled");
+
+            if (neverScanned || wasCancelled) {
                 list.add(r.item);
             }
         }
+
         return list;
     }
 
@@ -277,6 +301,7 @@ public class ResultsTable extends RoundedPanel {
 
         model.fireTableDataChanged();
         setBatchProgress(0, 0);
+        setAnalyzedProgress(0, 0);
 
         filterLevel = null;
         applyFilter();
@@ -335,6 +360,17 @@ public class ResultsTable extends RoundedPanel {
                 : Math.max(0, Math.min(100, done * 100 / total));
 
         globalBar.setValue(value);
+    }
+    
+    public void setAnalyzedProgress(int analyzed, int total) {
+
+        analyzedCounter.setText(analyzed + " / " + total);
+
+        int value = total <= 0
+                ? 0
+                : Math.max(0, Math.min(100, analyzed * 100 / total));
+
+        analyzedBar.setValue(value);
     }
 
     // ================= FILTER =================

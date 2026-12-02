@@ -6,7 +6,7 @@ import threatdetector.exception.CsvFormatException;
 import threatdetector.model.InputType;
 import threatdetector.model.ScanItem;
 import threatdetector.model.ScanResult;
-
+import threatdetector.model.ScanStatus;
 import threatdetector.service.CsvParserService;
 import threatdetector.service.ParseReport;
 import threatdetector.service.ScanCoordinator;
@@ -67,19 +67,21 @@ public class MainPanel extends JPanel {
     private final int workerCount;
 
     private final AtomicInteger nextId = new AtomicInteger(0);
-
+    
 
     private final InputPanel input = new InputPanel();
     private final ResultsTable results = new ResultsTable();
     private final ActivityLogPanel log = new ActivityLogPanel();
     private final SummaryPanel summary = new SummaryPanel();
 
-  //  private final AnimatedBackground background = new AnimatedBackground(this);
+   private final AnimatedBackground background = new AnimatedBackground(this);
 
     private int active;   // items queued or running (Swing thread only)
 
     private int batchTotal;
     private int batchDone;
+    private boolean cancelRequested = false;
+    private int analyzedDone;
 
     // ================= CONSTRUCTOR =================
 
@@ -113,10 +115,25 @@ public class MainPanel extends JPanel {
         input.onBrowse(this::onBrowse);
         input.onAdd(this::onAdd);
         results.onRowScan(this::onRowScan);
+        input.onCancel(this::onCancel);
         results.onClear(() -> summary.update(new int[4]));
 
 
         log.log("Ready. " + workerCount + " VEYTRIX(s).");
+    }
+    
+    //////////
+    /// 
+    /// 
+    private void onCancel() {
+        if (active <= 0) {
+            return;
+        }
+        cancelRequested = true;
+        coordinator.cancel();
+        
+
+        log.log("Cancellation requested...");
     }
 
     // ================= HEADER =================
@@ -328,6 +345,10 @@ public class MainPanel extends JPanel {
     // ================= SCAN ALL =================
 
     private void onScan() {
+    	if (active > 0) {
+    	    input.setError("A scan is already running. Please wait.", false);
+    	    return;
+    	}
 
         input.setError(null, false);
 
@@ -363,6 +384,10 @@ public class MainPanel extends JPanel {
     // ================= SCAN ONE ROW =================
 
     private void onRowScan(ScanItem item) {
+    	if (active > 0) {
+    	    log.log("Please wait until the current scan finishes.");
+    	    return;
+    	}
     	results.resetRow(item);
         summary.update(results.counts());
 
@@ -376,6 +401,8 @@ public class MainPanel extends JPanel {
         if (active == 0) {
             batchTotal = 0;
             batchDone = 0;
+            analyzedDone = 0;
+            cancelRequested = false;
         }
 
         batchTotal += items.size();
@@ -445,10 +472,10 @@ public class MainPanel extends JPanel {
                 });
             }
 
-        }, "scan-batch");
+       }, "scan-batch");
 
-        scanThread.setDaemon(true);
-        scanThread.start();
+       scanThread.setDaemon(true);
+       scanThread.start();
     }
 
     // ================= FINISHED ITEM =================
@@ -456,24 +483,32 @@ public class MainPanel extends JPanel {
     private void handleFinished(ScanResult result) {
 
         results.updateResult(result);
-
+        
+        if(result.getStatus() == ScanStatus.DONE) {
+        	analyzedDone++;
+        }
         batchDone++;
         active--;
 
         results.setBatchProgress(batchDone, batchTotal);
+        results.setAnalyzedProgress(analyzedDone, batchTotal);
         summary.update(results.counts());
 
         log.log("Item #" + result.getItem().getId()
                 + " completed: " + result.getLevel() + " risk");
 
         if (active <= 0) {
-
             active = 0;
-
             input.setScanning(false);
             results.setClearEnabled(true);
 
-            log.log("Scan finished: " + batchDone + (batchDone == 1 ? " item." : " items."));
+            if (cancelRequested) {
+                log.log("Scan cancelled: " + batchDone
+                    + " items processed.");
+            } else {
+                log.log("Scan finished: " + batchDone
+                    + (batchDone == 1 ? " item." : " items."));
+            }
         }
     }
 
@@ -498,29 +533,23 @@ public class MainPanel extends JPanel {
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         Graphics2D g2 = Theme.aa(g);
-  //      background.paint(g2, getWidth(), getHeight());
+    background.paint(g2, getWidth(), getHeight());
         g2.dispose();
     }
 
     @Override
     public void addNotify() {
         super.addNotify();
-    //    background.start();
+        background.start();
     }
 
     @Override
     public void removeNotify() {
-      //  background.stop();
+        background.stop();
         super.removeNotify();
     }
 
-    // ================= FILE BROWSER (Windows 11 style) =================
-
-    /**
-     * File picker in the same dark style as the app, laid out like the Windows 11 Explorer:
-     * back / up buttons, address bar, quick-access list, and a file list with date and size.
-     * Only folders and .csv / .txt files are shown.
-     */
+   
     private static final class FileBrowser extends JDialog {
 
         private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy  HH:mm");

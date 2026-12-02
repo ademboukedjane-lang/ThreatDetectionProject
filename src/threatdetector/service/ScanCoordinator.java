@@ -1,64 +1,129 @@
 package threatdetector.service;
 
-import java.io.File;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import threatdetector.exception.InvalidInputException;
-import threatdetector.model.InputType;
 import threatdetector.model.ScanItem;
 import threatdetector.model.ScanResult;
 
 public class ScanCoordinator {
 
-    private ThreatAnalyze analyzer;
+    private final ThreatAnalyze analyzer;
 
-    private boolean cancelled = false;
+    private final ExecutorService executor;
 
-    public ScanCoordinator(ThreatAnalyze analyzer) {
+    private final AtomicBoolean cancelled = new AtomicBoolean(false);
+
+    private final AtomicInteger completed = new AtomicInteger(0);
+
+    public ScanCoordinator(ThreatAnalyze analyzer, int workerCount) {
+
+        if (analyzer == null) {
+            throw new IllegalArgumentException("Analyzer cannot be null");
+        }
+
+        if (workerCount <= 0) {
+            throw new IllegalArgumentException("Worker count must be greater than zero");
+        }
+
         this.analyzer = analyzer;
+
+        this.executor = Executors.newFixedThreadPool(workerCount);
     }
 
     public void submitAll(List<ScanItem> items, ScanListener listener) {
 
-        cancelled = false;
+        if (items == null || listener == null) {
+            throw new IllegalArgumentException("Items and listener cannot be null");
+        }
+
+        cancelled.set(false);
+
+        completed.set(0);
 
         int total = items.size();
-        int done = 0;
 
         for (ScanItem item : items) {
 
-            if (cancelled) {
-                break;
-            }
+            executor.submit(() -> {
+            	
 
-            listener.onStarted(item);
+            	try {
+            	    listener.onStarted(item);
+            	} catch (RuntimeException e) {
+            	    e.printStackTrace();
+            	}
+                
+                try {
+                    Thread.sleep(2000);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
 
-            ScanResult result;
+                ScanResult result;
+                System.out.println(
+                	    "Scanning item #" + item.getId()
+                	    + " by " + Thread.currentThread().getName()
+                	);
 
-            try {
-            	InputValidator.validate(item);
-                result = analyzer.analyze(item);
+                try {
 
-            } catch (InvalidInputException e) {
-                result = ScanResult.notVerified(item, e.getMessage());
-            }catch(Exception e){
-            	 result = ScanResult.notVerified(item, "Unexepted error");
-            }
+                    if (cancelled.get() || Thread.currentThread().isInterrupted()) {
 
-            listener.onFinished(result);
+                        result = ScanResult.notVerified(item, "Scan cancelled");
 
-            done++;
-          listener.onProgress(done, total);
+                    } else {
+
+                        InputValidator.validate(item);
+
+                        result = analyzer.analyze(item);
+                        
+                        if (cancelled.get() || Thread.currentThread().isInterrupted()) {
+
+                            result = ScanResult.notVerified(item, "Scan cancelled");
+
+                        }
+                    }
+
+                } catch (InvalidInputException e) {
+
+                    result = ScanResult.notVerified(item, e.getMessage());
+
+                } catch (Exception e) {
+
+                    result = ScanResult.notVerified( item, "Unexpected error: " + e.getMessage());
+                }
+
+                try {
+                    listener.onFinished(result);
+                } catch (RuntimeException e) {
+                    e.printStackTrace();
+                }
+
+                int done = completed.incrementAndGet();
+
+                try {
+                    listener.onProgress(done, total);
+                } catch (RuntimeException e) {
+                    e.printStackTrace();
+                }
+            });
         }
     }
 
     public void cancel() {
-        cancelled = true;
+
+        cancelled.set(true);
     }
 
     public void shutdown() {
-        cancelled = true;
-    }
 
-	
+        cancelled.set(true);
+
+        executor.shutdown();
+    }
 }

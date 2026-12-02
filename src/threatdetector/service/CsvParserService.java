@@ -16,14 +16,7 @@ import threatdetector.exception.CsvFormatException;
 import threatdetector.model.InputType;
 import threatdetector.model.ScanItem;
 
-/**
- * Tolerant CSV reader.
- *  - UTF-8 (with or without BOM), falls back to Windows-1252
- *  - delimiter auto-detected: comma, semicolon or tab
- *  - quoted fields, "" escapes, commas and line breaks inside quotes
- *  - header aliases (type/input_type/kind ..., content/text/url/message ...)
- *  - bad rows are skipped and reported with their line number
- */
+
 public class CsvParserService {
 
     private static final long MAX_BYTES = 20L * 1024 * 1024;

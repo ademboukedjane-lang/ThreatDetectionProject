@@ -40,7 +40,7 @@ public class MisleadingSubdomainRule implements Rule {
 	            	};
 
 	            
-	            if (parts.length >= 4 && ! parts[0].equals("WWW")) {
+	            if (parts.length >= 4 && ! parts[0].equals("www")) {
 	                return new RuleHit(30,
 	                        "URL contains many subdomains");
 	            }

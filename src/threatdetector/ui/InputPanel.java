@@ -31,6 +31,7 @@ public class InputPanel extends RoundedPanel {
     private final GlowButton add = new GlowButton("Add", false);
     private final GlowButton browse = new GlowButton("Browse CSV", false);
     private final GlowButton scan = new GlowButton("Scan All", true);
+    private final GlowButton cancel = new GlowButton("Cancel Scan", false);
 
     private final JLabel error = new JLabel(" ");
 
@@ -87,6 +88,7 @@ public class InputPanel extends RoundedPanel {
         buttons.setOpaque(false);
         buttons.add(add);
         buttons.add(browse);
+        buttons.add(cancel);
         fieldRow.add(buttons, BorderLayout.EAST);
 
         error.setFont(Theme.font(Font.PLAIN, 13));
@@ -227,12 +229,18 @@ public class InputPanel extends RoundedPanel {
 
         scan.setEnabled(!scanning);
         browse.setEnabled(!scanning);
+        add.setEnabled(!scanning && getMode() != Mode.CSV);
+
+        cancel.setEnabled(scanning);
 
         scan.setText(scanning ? "Scanning..." : "Scan All");
     }
 
     public void onScan(Runnable r) {
         scan.addActionListener(e -> r.run());
+    }
+    public void onCancel(Runnable r) {
+        cancel.addActionListener(e -> r.run());
     }
 
     public void onAdd(Runnable r) {
