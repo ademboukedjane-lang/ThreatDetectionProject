@@ -66,11 +66,11 @@ public class ScanCoordinator {
             	    e.printStackTrace();
             	}
                 
-//                try {
-//                    Thread.sleep(2000);
-//                } catch (InterruptedException e) {
-//                    Thread.currentThread().interrupt();
-//                }
+                try {
+                    Thread.sleep(2000);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
 
                 ScanResult result;
                 System.out.println(

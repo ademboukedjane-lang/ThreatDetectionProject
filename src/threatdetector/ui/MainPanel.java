@@ -115,6 +115,7 @@ public class MainPanel extends JPanel {
         input.onBrowse(this::onBrowse);
         input.onAdd(this::onAdd);
         results.onRowScan(this::onRowScan);
+        results.onRowCancel(this::onRowCancel);
         input.onCancel(this::onCancel);
         results.onClear(() -> summary.update(new int[4]));
 
@@ -445,6 +446,13 @@ public class MainPanel extends JPanel {
         summary.update(results.counts());
 
         startScan(Collections.singletonList(item));
+    }
+    private void onRowCancel(ScanItem item) {
+        if (item == null) return;
+
+        coordinator.cancelItem(item.getId());
+
+        log.log("Cancellation requested for item #" + item.getId());
     }
 
     // ================= START SCAN =================
