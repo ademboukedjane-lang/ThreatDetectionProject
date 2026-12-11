@@ -62,6 +62,7 @@ public class ResultsTable extends RoundedPanel {
     private Chip[] chips;
     private Runnable clearListener = () -> {};
     private Consumer<ScanItem> rowScanListener = i -> {};
+    private Consumer<ScanItem> rowCancelListener = i -> {};
 
     public ResultsTable() {
         super(new BorderLayout(0, 8), Theme.PANEL, Theme.BORDER, 18);
@@ -147,7 +148,13 @@ public class ResultsTable extends RoundedPanel {
                 if (vr < 0 || vc != ACTION_COL) return;
 
                 Row r = model.rows.get(table.convertRowIndexToModel(vr));
-                if (r.queued || r.status == ScanStatus.RUNNING) return;
+
+                if (r.status == ScanStatus.RUNNING) {
+                    rowCancelListener.accept(r.item);
+                    return;
+                }
+
+                if (r.queued) return;
 
                 rowScanListener.accept(r.item);
             }
@@ -244,6 +251,9 @@ public class ResultsTable extends RoundedPanel {
 
     public void onRowScan(Consumer<ScanItem> c) {
         rowScanListener = c == null ? i -> {} : c;
+    }
+    public void onRowCancel(Consumer<ScanItem> c) {
+        rowCancelListener = c == null ? i -> {} : c;
     }
 
     
@@ -903,9 +913,18 @@ public class ResultsTable extends RoundedPanel {
         void set(Color bg, Row r) {
             this.bg = bg;
 
-            boolean busy = r.queued || r.status == ScanStatus.RUNNING;
-            enabled = !busy;
-            label = busy ? "..." : (r.result == null ? "Scan" : "Re-scan");
+            boolean running = r.status == ScanStatus.RUNNING;
+            boolean queued = r.queued;
+
+            enabled = running || !queued;
+
+            if (running) {
+                label = "Cancel";
+            } else if (queued) {
+                label = "...";
+            } else {
+                label = r.result == null ? "Scan" : "Re-scan";
+            }
         }
 
         @Override

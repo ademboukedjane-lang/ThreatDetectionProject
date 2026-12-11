@@ -24,7 +24,8 @@ public class InputPanel extends RoundedPanel {
 
     private final JRadioButton rUrl = radio("URL");
     private final JRadioButton rMsg = radio("Message");
-    private final JRadioButton rCsv = radio("CSV File");
+//    private final JRadioButton rCsv = radio("CSV File");
+    private Mode currentMode = Mode.URL;
 
     private final HintTextField field = new HintTextField();
 
@@ -47,7 +48,7 @@ public class InputPanel extends RoundedPanel {
 
         group.add(rUrl);
         group.add(rMsg);
-        group.add(rCsv);
+//        group.add(rCsv);
 
         rUrl.setSelected(true);
 
@@ -62,9 +63,9 @@ public class InputPanel extends RoundedPanel {
         radios.add(javax.swing.Box.createHorizontalStrut(40));
 
         radios.add(rMsg);
-        radios.add(javax.swing.Box.createHorizontalStrut(40));
-
-        radios.add(rCsv);
+//        radios.add(javax.swing.Box.createHorizontalStrut(40));
+//
+//        radios.add(rCsv);
 
         RoundedPanel fieldBox = new RoundedPanel(
                 new BorderLayout(),
@@ -77,9 +78,11 @@ public class InputPanel extends RoundedPanel {
         fieldBox.setPreferredSize(new Dimension(100, 46));
         fieldBox.add(field, BorderLayout.CENTER);
 
-        browse.setPreferredSize(new Dimension(150, 46));
-        add.setPreferredSize(new Dimension(90, 46));
+        Dimension buttonSize = new Dimension(125, 46);
 
+        add.setPreferredSize(buttonSize);
+        browse.setPreferredSize(buttonSize);
+        cancel.setPreferredSize(buttonSize);
         JPanel fieldRow = new JPanel(new BorderLayout(14, 0));
         fieldRow.setOpaque(false);
 
@@ -126,9 +129,16 @@ public class InputPanel extends RoundedPanel {
 
         add(scanWrap, BorderLayout.EAST);
 
-        rUrl.addActionListener(e -> applyMode());
-        rMsg.addActionListener(e -> applyMode());
-        rCsv.addActionListener(e -> applyMode());
+        rUrl.addActionListener(e -> {
+            currentMode = Mode.URL;
+            applyMode();
+        });
+
+        rMsg.addActionListener(e -> {
+            currentMode = Mode.MESSAGE;
+            applyMode();
+        });
+//        rCsv.addActionListener(e -> applyMode());
 
         field.addActionListener(e -> add.doClick());
 
@@ -175,31 +185,25 @@ public class InputPanel extends RoundedPanel {
     }
 
     public Mode getMode() {
-
-        return rCsv.isSelected()
-                ? Mode.CSV
-                : rMsg.isSelected()
-                ? Mode.MESSAGE
-                : Mode.URL;
+        return currentMode;
     }
 
-    // Switches mode from code (also clears the field)
     public void setMode(Mode m) {
+        if (m == null) return;
 
-        if (m == null) {
-            return;
-        }
+        currentMode = m;
 
-        if (m == Mode.CSV) {
-            rCsv.setSelected(true);
+        if (m == Mode.URL) {
+            rUrl.setSelected(true);
         } else if (m == Mode.MESSAGE) {
             rMsg.setSelected(true);
-        } else {
-            rUrl.setSelected(true);
         }
 
         applyMode();
     }
+
+    // Switches mode from code (also clears the field)
+   
 
     public String getText() {
         return field.getText();

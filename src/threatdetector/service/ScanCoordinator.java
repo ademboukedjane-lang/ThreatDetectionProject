@@ -1,6 +1,8 @@
 package threatdetector.service;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -19,6 +21,7 @@ public class ScanCoordinator {
     private final AtomicBoolean cancelled = new AtomicBoolean(false);
 
     private final AtomicInteger completed = new AtomicInteger(0);
+    private final Map<Integer, AtomicBoolean> itemCancelled = new ConcurrentHashMap<>();
 
     public ScanCoordinator(ThreatAnalyze analyzer, int workerCount) {
 
@@ -49,6 +52,11 @@ public class ScanCoordinator {
 
         for (ScanItem item : items) {
 
+            AtomicBoolean itemCancel =
+                    new AtomicBoolean(false);
+
+            itemCancelled.put(item.getId(), itemCancel);
+
             executor.submit(() -> {
             	
 
@@ -58,11 +66,11 @@ public class ScanCoordinator {
             	    e.printStackTrace();
             	}
                 
-                try {
-                    Thread.sleep(2000);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
+//                try {
+//                    Thread.sleep(2000);
+//                } catch (InterruptedException e) {
+//                    Thread.currentThread().interrupt();
+//                }
 
                 ScanResult result;
                 System.out.println(
@@ -72,22 +80,20 @@ public class ScanCoordinator {
 
                 try {
 
-                    if (cancelled.get() || Thread.currentThread().isInterrupted()) {
+                	if (cancelled.get()|| itemCancel.get()|| Thread.currentThread().isInterrupted()) {
 
-                        result = ScanResult.notVerified(item, "Scan cancelled");
-
+                	    result = ScanResult.notVerified(item, "Scan cancelled");
+                	
                     } else {
 
                         InputValidator.validate(item);
 
                         result = analyzer.analyze(item);
                         
-                        if (cancelled.get() || Thread.currentThread().isInterrupted()) {
+                        if (cancelled.get() || itemCancel.get()|| Thread.currentThread().isInterrupted()) {
 
                             result = ScanResult.notVerified(item, "Scan cancelled");
-
-                        }
-                    }
+                        }                    }
 
                 } catch (InvalidInputException e) {
 
@@ -110,7 +116,8 @@ public class ScanCoordinator {
                     listener.onProgress(done, total);
                 } catch (RuntimeException e) {
                     e.printStackTrace();
-                }
+                }finally {
+                itemCancelled.remove(item.getId(), itemCancel);}
             });
         }
     }
@@ -118,6 +125,14 @@ public class ScanCoordinator {
     public void cancel() {
 
         cancelled.set(true);
+    }
+    public void cancelItem(int itemId) {
+
+        AtomicBoolean flag = itemCancelled.get(itemId);
+
+        if (flag != null) {
+            flag.set(true);
+        }
     }
 
     public void shutdown() {
