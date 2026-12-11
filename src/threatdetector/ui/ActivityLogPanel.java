@@ -28,7 +28,7 @@ public class ActivityLogPanel extends RoundedPanel {
         area.setWrapStyleWord(true);
         area.setFocusable(false);
         area.setBackground(Theme.PANEL_DARK);
-        area.setForeground(new Color(215, 228, 250));
+        area.setForeground(Theme.TEXT);
         area.setFont(Theme.font(Font.PLAIN, 14));
         area.setBorder(Theme.pad(6, 10, 6, 10));
         JScrollPane scroll = new JScrollPane(area);

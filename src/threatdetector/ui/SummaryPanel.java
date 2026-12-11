@@ -78,7 +78,7 @@ public class SummaryPanel extends RoundedPanel {
             double inset = thick / 2;
             double d = size - thick;
             if (total == 0) {
-                g2.setColor(new Color(30, 55, 110));
+                g2.setColor(Theme.TRACK);
                 g2.draw(new Arc2D.Double(x + inset, y + inset, d, d, 0, 360, Arc2D.OPEN));
             } else {
                 double start = 90;
@@ -90,7 +90,7 @@ public class SummaryPanel extends RoundedPanel {
                     start += extent;
                 }
             }
-            g2.setColor(Color.WHITE);
+            g2.setColor(Theme.TEXT);
             g2.setFont(Theme.font(Font.BOLD, 34));
             FontMetrics fm = g2.getFontMetrics();
             String n = String.valueOf(total);

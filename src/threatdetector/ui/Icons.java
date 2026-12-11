@@ -122,10 +122,182 @@ public final class Icons {
         public void paintIcon(Component c, Graphics g, int x, int y) {
             Graphics2D g2 = Theme.aa(g);
             g2.translate(x, y);
-            g2.setColor(Color.WHITE);
+            g2.setColor(Theme.ON_ACCENT);
             g2.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g2.draw(new Ellipse2D.Double(3, 3, 16, 16));
             g2.draw(new java.awt.geom.Line2D.Double(17, 17, 25, 25));
+            g2.dispose();
+        }
+    }
+
+
+    /**
+     * Logo: a small security robot aiming a blaster at a target (the threat).
+     * Drawn on a 100 x 72 grid and scaled to w x h.
+     */
+    public static final class Robot implements Icon {
+        private final int w, h;
+
+        public Robot(int w, int h) {
+            this.w = w;
+            this.h = h;
+        }
+
+        @Override public int getIconWidth() { return w; }
+        @Override public int getIconHeight() { return h; }
+
+        @Override
+        public void paintIcon(Component c, Graphics g, int x, int y) {
+            Graphics2D g2 = Theme.aa(g);
+            g2.translate(x, y);
+            double s = Math.min(w / 100.0, h / 72.0) * 0.95;
+            g2.translate((w - 100 * s) / 2, (h - 72 * s) / 2);
+            g2.scale(s, s);
+
+            Color metal = Theme.DARK ? Theme.mix(Theme.ACCENT, Theme.PANEL, 0.55) : Theme.mix(Theme.ACCENT, Color.WHITE, 0.25);
+            Color metalDark = Theme.DARK ? Theme.mix(Theme.ACCENT, Theme.BG, 0.75) : Theme.mix(Theme.ACCENT, Color.BLACK, 0.35);
+            Color edge = Theme.ACCENT;
+            Color glow = Theme.HILITE;
+            Color gun = Theme.DARK ? Theme.mix(Theme.MUTED, Theme.BG, 0.35) : new Color(51, 65, 85);
+            Color hot = Theme.DANGER;
+
+            BasicStroke thin = new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
+
+            // ---- target + laser (drawn first, behind the robot) ----
+            g2.setStroke(new BasicStroke(1.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1f, new float[] {3f, 2.5f}, 0f));
+            g2.setColor(new Color(hot.getRed(), hot.getGreen(), hot.getBlue(), 230));
+            g2.draw(new java.awt.geom.Line2D.Double(73, 29, 88, 22));
+            g2.setStroke(thin);
+            g2.setColor(hot);
+            g2.draw(new Ellipse2D.Double(85.5, 15.5, 13, 13));
+            g2.draw(new Ellipse2D.Double(89.5, 19.5, 5, 5));
+            g2.draw(new java.awt.geom.Line2D.Double(92, 12, 92, 16));
+            g2.draw(new java.awt.geom.Line2D.Double(92, 28, 92, 32));
+            g2.draw(new java.awt.geom.Line2D.Double(82, 22, 86, 22));
+            g2.draw(new java.awt.geom.Line2D.Double(98, 22, 100, 22));
+            g2.fill(new Ellipse2D.Double(91, 21, 2, 2));
+
+            // ---- legs ----
+            g2.setColor(metalDark);
+            g2.fill(new RoundRectangle2D.Double(21, 56, 8, 14, 3, 3));
+            g2.fill(new RoundRectangle2D.Double(35, 56, 8, 14, 3, 3));
+            g2.fill(new RoundRectangle2D.Double(18, 67, 14, 5, 3, 3));
+            g2.fill(new RoundRectangle2D.Double(32, 67, 14, 5, 3, 3));
+
+            // ---- back arm (hangs down) ----
+            g2.setColor(metalDark);
+            g2.fill(new RoundRectangle2D.Double(10, 36, 7, 18, 5, 5));
+
+            // ---- body ----
+            g2.setPaint(new GradientPaint(0, 32, metal, 0, 58, metalDark));
+            g2.fill(new RoundRectangle2D.Double(15, 32, 34, 27, 9, 9));
+            g2.setColor(edge);
+            g2.setStroke(thin);
+            g2.draw(new RoundRectangle2D.Double(15, 32, 34, 27, 9, 9));
+            // chest lamp
+            g2.setColor(glow);
+            g2.fill(new Ellipse2D.Double(29, 40, 6, 6));
+            g2.setColor(new Color(glow.getRed(), glow.getGreen(), glow.getBlue(), 90));
+            g2.fill(new Ellipse2D.Double(26.5, 37.5, 11, 11));
+            g2.setColor(edge);
+            g2.draw(new java.awt.geom.Line2D.Double(22, 52, 42, 52));
+
+            // ---- neck + head ----
+            g2.setColor(metalDark);
+            g2.fill(new RoundRectangle2D.Double(28, 27, 8, 6, 2, 2));
+            g2.setPaint(new GradientPaint(0, 8, metal, 0, 28, metalDark));
+            g2.fill(new RoundRectangle2D.Double(17, 8, 30, 20, 9, 9));
+            g2.setColor(edge);
+            g2.draw(new RoundRectangle2D.Double(17, 8, 30, 20, 9, 9));
+            // antenna
+            g2.draw(new java.awt.geom.Line2D.Double(32, 8, 32, 2.5));
+            g2.setColor(hot);
+            g2.fill(new Ellipse2D.Double(29.8, 0, 4.4, 4.4));
+            // visor + eyes
+            g2.setColor(Theme.DARK ? Theme.BG : new Color(15, 23, 42));
+            g2.fill(new RoundRectangle2D.Double(21, 13, 22, 9, 6, 6));
+            g2.setColor(glow);
+            g2.fill(new Ellipse2D.Double(25, 15.2, 4.6, 4.6));
+            g2.fill(new Ellipse2D.Double(34.4, 15.2, 4.6, 4.6));
+            // ear bolts
+            g2.setColor(edge);
+            g2.fill(new RoundRectangle2D.Double(13.5, 15, 3.5, 6, 2, 2));
+            g2.fill(new RoundRectangle2D.Double(47, 15, 3.5, 6, 2, 2));
+
+            // ---- shooting arm (straight, aiming at the target) ----
+            Path2D arm = new Path2D.Double();
+            arm.moveTo(44, 36);
+            arm.lineTo(57, 33.5);
+            arm.lineTo(58.5, 38.5);
+            arm.lineTo(45, 42);
+            arm.closePath();
+            g2.setColor(metalDark);
+            g2.fill(arm);
+            g2.setColor(edge);
+            g2.draw(arm);
+            g2.setColor(metal);
+            g2.fill(new Ellipse2D.Double(41, 34, 8, 8));       // shoulder joint
+            g2.setColor(edge);
+            g2.draw(new Ellipse2D.Double(41, 34, 8, 8));
+
+            // ---- blaster ----
+            Path2D body = new Path2D.Double();
+            body.moveTo(55, 30);
+            body.lineTo(70, 27.5);
+            body.lineTo(72, 31);
+            body.lineTo(70.5, 34.5);
+            body.lineTo(56, 37.5);
+            body.closePath();
+            g2.setColor(gun);
+            g2.fill(body);
+            g2.setColor(edge);
+            g2.draw(body);
+            // grip
+            Path2D grip = new Path2D.Double();
+            grip.moveTo(57, 36.5);
+            grip.lineTo(62.5, 35.5);
+            grip.lineTo(61, 45);
+            grip.lineTo(56, 45.5);
+            grip.closePath();
+            g2.setColor(gun);
+            g2.fill(grip);
+            g2.setColor(edge);
+            g2.draw(grip);
+            // barrel tip + muzzle flash
+            g2.setColor(glow);
+            g2.fill(new RoundRectangle2D.Double(69.5, 28, 4, 5, 2, 2));
+            g2.setColor(new Color(hot.getRed(), hot.getGreen(), hot.getBlue(), 120));
+            g2.fill(new Ellipse2D.Double(71.5, 26.5, 7, 7));
+            g2.setColor(hot);
+            g2.fill(new Ellipse2D.Double(73.3, 28.3, 3.4, 3.4));
+
+            g2.dispose();
+        }
+    }
+
+    /** Small "paint palette" icon for the theme button. */
+    public static final class ThemeIcon implements Icon {
+        private final int size;
+
+        public ThemeIcon(int size) { this.size = size; }
+
+        @Override public int getIconWidth() { return size; }
+        @Override public int getIconHeight() { return size; }
+
+        @Override
+        public void paintIcon(Component c, Graphics g, int x, int y) {
+            Graphics2D g2 = Theme.aa(g);
+            g2.translate(x, y);
+            double d = size - 4;
+            Ellipse2D circle = new Ellipse2D.Double(2, 2, d, d);
+            // left half = dark, right half = light  (dark / light theme symbol)
+            g2.setColor(Theme.TEXT);
+            g2.fill(new Arc2D.Double(2, 2, d, d, 90, 180, Arc2D.PIE));
+            g2.setColor(Theme.ACCENT);
+            g2.fill(new Arc2D.Double(2, 2, d, d, 270, 180, Arc2D.PIE));
+            g2.setColor(Theme.TEXT);
+            g2.setStroke(new BasicStroke(1.6f));
+            g2.draw(circle);
             g2.dispose();
         }
     }

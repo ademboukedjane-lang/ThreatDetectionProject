@@ -115,10 +115,8 @@ public class MainPanel extends JPanel {
         input.onBrowse(this::onBrowse);
         input.onAdd(this::onAdd);
         results.onRowScan(this::onRowScan);
-        results.onRowCancel(this::onRowCancel);
         input.onCancel(this::onCancel);
         results.onClear(() -> summary.update(new int[4]));
-        
 
 
         log.log("Ready. " + workerCount + " VEYTRIX(s).");
@@ -140,19 +138,68 @@ public class MainPanel extends JPanel {
 
     // ================= HEADER =================
 
+    private final JLabel title = new JLabel();
+
+    private static String hex(Color c) {
+        return String.format("#%02X%02X%02X", c.getRed(), c.getGreen(), c.getBlue());
+    }
+
+    private static String titleHtml() {
+        return "<html><span style='color:" + hex(Theme.TEXT) + "'>ThreatGuard- </span>"
+                + "<span style='color:" + hex(Theme.HILITE) + "'>SMART THREAT DETECTION</span></html>";
+    }
+
+    /** Next palette: swaps all colors in place (results, log and scan state are kept). */
+    private void switchTheme() {
+        java.util.Map<Color, Color> map = Theme.use(Theme.next());
+        Theme.remap(SwingUtilities.getWindowAncestor(this) != null
+                ? SwingUtilities.getWindowAncestor(this) : this, map);
+        title.setText(titleHtml());
+        themeButton.setToolTipText("Theme: " + Theme.current().name + "  (click for the next one)");
+        log.log("Theme: " + Theme.current().name);
+        revalidate();
+        repaint();
+    }
+
+    private final ThemeButton themeButton = new ThemeButton();
+
+    /** Round button in the top-right corner that cycles through the 3 themes. */
+    private static final class ThemeButton extends JButton {
+        ThemeButton() {
+            super(new Icons.ThemeIcon(24));
+            setContentAreaFilled(false);
+            setBorderPainted(false);
+            setFocusPainted(false);
+            setRolloverEnabled(true);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            setPreferredSize(new Dimension(44, 44));
+            setToolTipText("Theme: " + Theme.current().name + "  (click for the next one)");
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = Theme.aa(g);
+            int d = Math.min(getWidth(), getHeight()) - 1;
+            g2.setColor(getModel().isPressed() ? Theme.BTN_DOWN
+                    : getModel().isRollover() ? Theme.BTN_HOVER : Theme.PANEL);
+            g2.fillOval(0, 0, d, d);
+            g2.setColor(getModel().isRollover() ? Theme.ACCENT : Theme.BORDER);
+            g2.drawOval(0, 0, d, d);
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+
     private JPanel buildHeader() {
 
-        JLabel title = new JLabel(
-                "<html><span style='color:#FFFFFF'>ThreatGuard- </span>"
-                + "<span style='color:#22D3EE'>SMART THREAT DETECTION</span></html>");
-
+        title.setText(titleHtml());
         title.setFont(Theme.font(Font.BOLD, 26));
 
         JLabel sub = new JLabel(
                 "Scan suspicious URLs and messages for phishing risk, in parallel !");
 
         sub.setFont(Theme.font(Font.ITALIC, 14));
-        sub.setForeground(new Color(225, 235, 255));
+        sub.setForeground(Theme.TEXT);
 
         JPanel text = new JPanel(new BorderLayout(0, 2));
         text.setOpaque(false);
@@ -184,10 +231,21 @@ public class MainPanel extends JPanel {
         pillWrap.setOpaque(false);
         pillWrap.add(pill);
 
+        themeButton.addActionListener(e -> switchTheme());
+        JPanel themeWrap = new JPanel(new GridBagLayout());
+        themeWrap.setOpaque(false);
+        themeWrap.setBorder(Theme.pad(0, 10, 0, 0));
+        themeWrap.add(themeButton);
+
+        JPanel rightBox = new JPanel(new BorderLayout());
+        rightBox.setOpaque(false);
+        rightBox.add(pillWrap, BorderLayout.CENTER);
+        rightBox.add(themeWrap, BorderLayout.EAST);
+
         JPanel header = new JPanel(new BorderLayout());
         header.setOpaque(false);
 
-        JLabel logo = new JLabel(new Icons.Shield(48, 56, true));
+        JLabel logo = new JLabel(new Icons.Robot(92, 66));
         logo.setBorder(Theme.pad(0, 0, 0, 14));
 
         JPanel left = new JPanel(new BorderLayout());
@@ -196,7 +254,7 @@ public class MainPanel extends JPanel {
         left.add(text, BorderLayout.CENTER);
 
         header.add(left, BorderLayout.WEST);
-        header.add(pillWrap, BorderLayout.EAST);
+        header.add(rightBox, BorderLayout.EAST);
 
         return header;
     }
@@ -259,8 +317,6 @@ public class MainPanel extends JPanel {
 
             ParseReport report = new CsvParserService().parse(file);
 
-            input.setMode(InputPanel.Mode.CSV);
-
             for (String error : report.errors) {
                 log.log("CSV skipped: " + error);
             }
@@ -279,7 +335,6 @@ public class MainPanel extends JPanel {
                         parsed.getContent()));
             }
 
-            input.showCsvFile(file.getName() + "  (" + report.items.size() + " rows added)");
 
             log.log("CSV loaded: " + file.getName()
                     + " | Rows: " + report.items.size()
@@ -308,10 +363,6 @@ public class MainPanel extends JPanel {
     private ScanItem readTypedItem() throws InvalidInputException {
 
         InputPanel.Mode mode = input.getMode();
-
-        if (mode == InputPanel.Mode.CSV) {
-            throw new InvalidInputException("Use Browse CSV to load a file.");
-        }
 
         String text = input.getText().trim();
 
@@ -356,7 +407,7 @@ public class MainPanel extends JPanel {
 
         try {
 
-            if (input.getMode() != InputPanel.Mode.CSV && !input.getText().trim().isEmpty()) {
+            if (!input.getText().trim().isEmpty()) {
                 ScanItem typed = readTypedItem();
                 results.addItem(typed);
                 input.clearField();
@@ -394,13 +445,6 @@ public class MainPanel extends JPanel {
         summary.update(results.counts());
 
         startScan(Collections.singletonList(item));
-    }
-    private void onRowCancel(ScanItem item) {
-        if (item == null) return;
-
-        coordinator.cancelItem(item.getId());
-
-        log.log("Cancellation requested for item #" + item.getId());
     }
 
     // ================= START SCAN =================
@@ -631,8 +675,8 @@ public class MainPanel extends JPanel {
 
             pathField.setOpaque(false);
             pathField.setBorder(null);
-            pathField.setForeground(Color.WHITE);
-            pathField.setCaretColor(Color.WHITE);
+            pathField.setForeground(Theme.TEXT);
+            pathField.setCaretColor(Theme.TEXT);
             pathField.setSelectionColor(Theme.ACCENT);
             pathField.setFont(Theme.font(Font.PLAIN, 15));
             pathField.addActionListener(e -> openTypedPath());
@@ -679,9 +723,9 @@ public class MainPanel extends JPanel {
 
         private JComponent buildList() {
             table.setBackground(Theme.PANEL_DARK);
-            table.setForeground(Color.WHITE);
+            table.setForeground(Theme.TEXT);
             table.setSelectionBackground(Theme.ROW_SEL);
-            table.setSelectionForeground(Color.WHITE);
+            table.setSelectionForeground(Theme.TEXT);
             table.setShowGrid(false);
             table.setIntercellSpacing(new Dimension(0, 0));
             table.setRowHeight(36);
@@ -774,15 +818,15 @@ public class MainPanel extends JPanel {
             b.setFocusPainted(false);
             b.setHorizontalAlignment(SwingConstants.LEFT);
             b.setFont(Theme.font(Font.PLAIN, 15));
-            b.setForeground(Color.WHITE);
+            b.setForeground(Theme.TEXT);
             b.setIconTextGap(10);
             b.setBorder(Theme.pad(6, 10, 6, 10));
             b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             b.setAlignmentX(Component.LEFT_ALIGNMENT);
             b.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
             b.addMouseListener(new MouseAdapter() {
-                @Override public void mouseEntered(MouseEvent e) { b.setForeground(Theme.CYAN); }
-                @Override public void mouseExited(MouseEvent e) { b.setForeground(Color.WHITE); }
+                @Override public void mouseEntered(MouseEvent e) { b.setForeground(Theme.ACCENT); }
+                @Override public void mouseExited(MouseEvent e) { b.setForeground(Theme.TEXT); }
             });
             b.addActionListener(e -> go(target, true));
             list.add(b);
@@ -933,7 +977,7 @@ public class MainPanel extends JPanel {
                 setOpaque(true);
                 setBorder(Theme.pad(0, 10, 0, 10));
                 setFont(Theme.font(Font.PLAIN, 15));
-                setForeground(col == 0 ? Color.WHITE : Theme.MUTED);
+                setForeground(col == 0 ? Theme.TEXT : Theme.MUTED);
                 setBackground(sel ? Theme.ROW_SEL : (row % 2 == 0 ? Theme.ROW_A : Theme.ROW_B));
                 setIconTextGap(10);
                 setIcon(col == 0 ? (f.isDirectory() ? FOLDER : SHEET) : null);
@@ -969,7 +1013,7 @@ public class MainPanel extends JPanel {
                 g2.translate(x, y);
                 g2.setColor(new Color(34, 160, 100));
                 g2.fillRoundRect(4, 0, 16, 20, 4, 4);
-                g2.setColor(Color.WHITE);
+                g2.setColor(Theme.TEXT);
                 g2.fillRect(8, 5, 8, 2);
                 g2.fillRect(8, 9, 8, 2);
                 g2.fillRect(8, 13, 8, 2);

@@ -4,15 +4,24 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import threatdetector.service.ai.AiAssessment;
+
 public class ScanResult {
 	  private final ScanItem item;
 	    private final RiskLevel level;
 	    private final int score;
 	    private final List<String> reasons;
 	    private final ScanStatus status;
+	    private final AiAssessment ai;   // secondary opinion, may be null
 
 	    public ScanResult(ScanItem item, RiskLevel level, int score,
 	                      List<String> reasons, ScanStatus status) {
+	        this(item, level, score, reasons, status, null);
+	    }
+
+	    public ScanResult(ScanItem item, RiskLevel level, int score,
+	                      List<String> reasons, ScanStatus status, AiAssessment ai) {
+	        this.ai = ai;
 	        this.item = item;
 	        this.level = level;
 	        this.score = score;
@@ -38,6 +47,7 @@ public class ScanResult {
 	    public int getScore() { return score; }
 	    public List<String> getReasons() { return reasons; }
 	    public ScanStatus getStatus() { return status; }
+	    public AiAssessment getAi() { return ai; }
 
 	    @Override
 	    public String toString() {

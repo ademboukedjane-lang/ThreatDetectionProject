@@ -7,9 +7,9 @@ import java.awt.Graphics2D;
 import java.awt.LayoutManager;
 
 /** Panel with rounded corners, a fill color and a border color. */
-public class RoundedPanel extends JPanel {
-    private final Color fill;
-    private final Color border;
+public class RoundedPanel extends JPanel implements Theme.Themed {
+    private Color fill;
+    private Color border;
     private final int arc;
 
     public RoundedPanel(LayoutManager layout, Color fill, Color border, int arc) {
@@ -18,6 +18,12 @@ public class RoundedPanel extends JPanel {
         this.border = border;
         this.arc = arc;
         setOpaque(false);
+    }
+
+    @Override
+    public void recolor(java.util.Map<Color, Color> map) {
+        if (map.containsKey(fill)) fill = map.get(fill);
+        if (map.containsKey(border)) border = map.get(border);
     }
 
     @Override

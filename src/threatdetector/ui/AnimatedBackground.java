@@ -56,22 +56,29 @@ public final class AnimatedBackground {
 
     public void paint(Graphics2D g, int width, int height) {
         ensure(width, height);
+        Color a = Theme.ACCENT;
+        Color b = Theme.DARK ? Theme.CYAN : Theme.ACCENT;
+        int strong = Theme.DARK ? 60 : 38;
+        int soft = Theme.DARK ? 40 : 26;
         blob(g, width * (0.25 + 0.15 * Math.sin(phase)), height * (0.30 + 0.20 * Math.cos(phase * 0.8)),
-                Math.max(width, height) * 0.45, new Color(30, 120, 255, 60));
+                Math.max(width, height) * 0.45, new Color(a.getRed(), a.getGreen(), a.getBlue(), strong));
         blob(g, width * (0.75 + 0.15 * Math.cos(phase * 0.7)), height * (0.70 + 0.15 * Math.sin(phase)),
-                Math.max(width, height) * 0.40, new Color(34, 211, 238, 40));
+                Math.max(width, height) * 0.40, new Color(b.getRed(), b.getGreen(), b.getBlue(), soft));
+        Color line = Theme.ACCENT;
+        Color dot = Theme.DARK ? Theme.BAR : Theme.ACCENT;
+        int lineAlpha = Theme.DARK ? 90 : 55;
 
         for (int i = 0; i < N; i++) {
             for (int j = i + 1; j < N; j++) {
                 double dx = x[i] - x[j], dy = y[i] - y[j];
                 double d = Math.sqrt(dx * dx + dy * dy);
                 if (d < LINK) {
-                    g.setColor(new Color(40, 140, 255, (int) ((1 - d / LINK) * 90)));
+                    g.setColor(new Color(line.getRed(), line.getGreen(), line.getBlue(), (int) ((1 - d / LINK) * lineAlpha)));
                     g.drawLine((int) x[i], (int) y[i], (int) x[j], (int) y[j]);
                 }
             }
         }
-        g.setColor(new Color(34, 211, 238, 150));
+        g.setColor(new Color(dot.getRed(), dot.getGreen(), dot.getBlue(), Theme.DARK ? 150 : 110));
         for (int i = 0; i < N; i++) {
             g.fillOval((int) x[i] - 2, (int) y[i] - 2, 4, 4);
         }

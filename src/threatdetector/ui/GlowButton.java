@@ -19,7 +19,7 @@ public class GlowButton extends JButton {
         setBorderPainted(false);
         setFocusPainted(false);
         setRolloverEnabled(true);
-        setForeground(Color.WHITE);
+        setForeground(Theme.TEXT);
         setFont(Theme.font(Font.BOLD, primary ? 22 : 15));
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
@@ -32,22 +32,24 @@ public class GlowButton extends JButton {
         boolean down = getModel().isPressed() && on;
         int w = getWidth() - 1, h = getHeight() - 1;
         if (primary) {
-            Color top = on ? new Color(40, 150, 255) : new Color(40, 70, 120);
-            Color bottom = on ? new Color(10, 90, 220) : new Color(25, 45, 90);
-            if (hover) { top = top.brighter(); bottom = bottom.brighter(); }
-            if (down) { top = top.darker(); bottom = bottom.darker(); }
+            Color top = on ? Theme.mix(Theme.ACCENT, Color.WHITE, 0.12) : Theme.mix(Theme.ACCENT, Theme.PANEL, 0.65);
+            Color bottom = on ? Theme.mix(Theme.ACCENT, Color.BLACK, 0.22) : Theme.mix(Theme.ACCENT, Theme.PANEL, 0.75);
+            if (hover) { top = Theme.mix(top, Color.WHITE, 0.15); bottom = Theme.mix(bottom, Color.WHITE, 0.15); }
+            if (down) { top = Theme.mix(top, Color.BLACK, 0.15); bottom = Theme.mix(bottom, Color.BLACK, 0.15); }
             g2.setPaint(new GradientPaint(0, 0, top, 0, h, bottom));
             g2.fillRoundRect(0, 0, w, h, 18, 18);
-            g2.setColor(new Color(120, 190, 255));
+            g2.setColor(on ? Theme.mix(Theme.ACCENT, Color.WHITE, 0.45) : Theme.BORDER);
             g2.drawRoundRect(0, 0, w, h, 18, 18);
+            setForeground(on ? Theme.ON_ACCENT : Theme.mix(Theme.ON_ACCENT, Theme.PANEL, 0.45));
         } else {
-            g2.setColor(down ? new Color(12, 40, 100) : hover ? new Color(16, 52, 120) : new Color(10, 36, 90));
+            // Same look in every state; only the text/border get a little dimmer when disabled.
+            g2.setColor(down ? Theme.BTN_DOWN : hover ? Theme.BTN_HOVER : Theme.BTN);
             g2.fillRoundRect(0, 0, w, h, 14, 14);
-            g2.setColor(on ? Theme.BORDER : new Color(40, 60, 100));
+            g2.setColor(on ? Theme.mix(Theme.BORDER, Theme.ACCENT, hover ? 0.7 : 0.35) : Theme.BORDER);
             g2.drawRoundRect(0, 0, w, h, 14, 14);
+            setForeground(on ? Theme.TEXT : Theme.MUTED);
         }
         g2.dispose();
-        setForeground(on ? Color.WHITE : new Color(160, 175, 200));
         super.paintComponent(g);
     }
 }
