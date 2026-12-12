@@ -82,28 +82,11 @@ public class ResultsTable extends RoundedPanel {
 
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         right.setOpaque(false);
-
-        // Tasks label
-        JLabel tasksLabel = new JLabel("Tasks:");
-        tasksLabel.setForeground(Theme.CYAN);
-        tasksLabel.setFont(Theme.font(Font.BOLD, 13));
-
-        counter.setForeground(Theme.CYAN);
-
-        // Add Tasks components
-        right.add(tasksLabel);
+        right.add(new JLabel("Tasks:"));
         right.add(counter);
         right.add(globalBar);
 
-        // Analyzed label
-        JLabel analyzedLabel = new JLabel("Analyzed:");
-        analyzedLabel.setForeground(Theme.CYAN);
-        analyzedLabel.setFont(Theme.font(Font.BOLD, 13));
-
-        analyzedCounter.setForeground(Theme.CYAN);
-
-        // Add Analyzed components
-        right.add(analyzedLabel);
+        right.add(new JLabel("Analyzed:"));
         right.add(analyzedCounter);
         right.add(analyzedBar);
 
@@ -652,7 +635,7 @@ public class ResultsTable extends RoundedPanel {
             );
 
             setBackground(Theme.HEADER);
-            setForeground(Color.WHITE);
+            setForeground(Theme.DARK ? Color.WHITE : Theme.TEXT);
             setFont(Theme.font(Font.BOLD, 15));
 
             setBorder(
@@ -735,7 +718,7 @@ public class ResultsTable extends RoundedPanel {
                             ? "URL"
                             : "MESSAGE";
 
-                    fg = Theme.CYAN;
+                    fg = Theme.DARK ? Theme.ACCENT : Theme.TEXT;
                     align = SwingConstants.CENTER;
                     break;
 
@@ -844,7 +827,7 @@ public class ResultsTable extends RoundedPanel {
 
             g2.drawRoundRect(x, y, w, h, h, h);
 
-            g2.setColor(Color.WHITE);
+            g2.setColor(Theme.DARK ? Color.WHITE : Theme.TEXT);
 
             g2.drawString(
                     label,
@@ -992,7 +975,7 @@ public class ResultsTable extends RoundedPanel {
             int x = (getWidth() - w) / 2;
             int y = (getHeight() - h) / 2;
 
-            g2.setColor(enabled ? Theme.CYAN : Theme.PANEL_DARK);
+            g2.setColor(enabled ? Theme.ACCENT : Theme.PANEL_DARK);
             g2.fillRoundRect(x, y, w, h, 14, 14);
 
             g2.setColor(enabled ? Theme.CYAN : Theme.BORDER);
@@ -1027,21 +1010,14 @@ public class ResultsTable extends RoundedPanel {
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = Theme.aa(g);
 
-            
-            		int w = getWidth();
-            		int h = 10;
-            		int fill = value * w / 100;
-
-            		// Background
-            		g2.setColor(Theme.TRACK);
-            		g2.fillRoundRect(0, 2, w, h, h, h);
-
-            		// Cyan progress
-            		if (fill > 0) {
-            		    g2.setColor(Theme.CYAN);
-            		    g2.fillRoundRect(0, 2, Math.max(fill, h), h, h, h);
-            		}
-            
+            Theme.paintBar(
+                    g2,
+                    0,
+                    2,
+                    getWidth(),
+                    10,
+                    value
+            );
 
             g2.dispose();
         }

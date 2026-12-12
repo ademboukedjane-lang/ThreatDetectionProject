@@ -258,11 +258,20 @@ public class InputPanel extends RoundedPanel {
             setOpaque(false);
             setBorder(null);
 
-            setForeground(Color.WHITE);
-            setCaretColor(Color.WHITE);
             setSelectionColor(Theme.ACCENT);
 
             setFont(Theme.font(Font.PLAIN, 16));
+        }
+
+        // typed text and cursor always follow the current theme
+        @Override
+        public Color getForeground() {
+            return Theme.TEXT;
+        }
+
+        @Override
+        public Color getCaretColor() {
+            return Theme.TEXT;
         }
 
         void setHint(String hint) {
