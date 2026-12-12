@@ -82,11 +82,28 @@ public class ResultsTable extends RoundedPanel {
 
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         right.setOpaque(false);
-        right.add(new JLabel("Tasks:"));
+
+        // Tasks label
+        JLabel tasksLabel = new JLabel("Tasks:");
+        tasksLabel.setForeground(Theme.CYAN);
+        tasksLabel.setFont(Theme.font(Font.BOLD, 13));
+
+        counter.setForeground(Theme.CYAN);
+
+        // Add Tasks components
+        right.add(tasksLabel);
         right.add(counter);
         right.add(globalBar);
 
-        right.add(new JLabel("Analyzed:"));
+        // Analyzed label
+        JLabel analyzedLabel = new JLabel("Analyzed:");
+        analyzedLabel.setForeground(Theme.CYAN);
+        analyzedLabel.setFont(Theme.font(Font.BOLD, 13));
+
+        analyzedCounter.setForeground(Theme.CYAN);
+
+        // Add Analyzed components
+        right.add(analyzedLabel);
         right.add(analyzedCounter);
         right.add(analyzedBar);
 
@@ -975,7 +992,7 @@ public class ResultsTable extends RoundedPanel {
             int x = (getWidth() - w) / 2;
             int y = (getHeight() - h) / 2;
 
-            g2.setColor(enabled ? Theme.ACCENT : Theme.PANEL_DARK);
+            g2.setColor(enabled ? Theme.CYAN : Theme.PANEL_DARK);
             g2.fillRoundRect(x, y, w, h, 14, 14);
 
             g2.setColor(enabled ? Theme.CYAN : Theme.BORDER);
@@ -1010,14 +1027,21 @@ public class ResultsTable extends RoundedPanel {
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = Theme.aa(g);
 
-            Theme.paintBar(
-                    g2,
-                    0,
-                    2,
-                    getWidth(),
-                    10,
-                    value
-            );
+            
+            		int w = getWidth();
+            		int h = 10;
+            		int fill = value * w / 100;
+
+            		// Background
+            		g2.setColor(Theme.TRACK);
+            		g2.fillRoundRect(0, 2, w, h, h, h);
+
+            		// Cyan progress
+            		if (fill > 0) {
+            		    g2.setColor(Theme.CYAN);
+            		    g2.fillRoundRect(0, 2, Math.max(fill, h), h, h, h);
+            		}
+            
 
             g2.dispose();
         }
