@@ -11,12 +11,7 @@ import java.util.Locale;
 import threatdetector.model.InputType;
 import threatdetector.model.ScanItem;
 
-/**
- * Asks a pre-trained language model (any OpenAI-compatible chat endpoint: Ollama,
- * OpenAI, Groq, LM Studio...) to classify a URL / message and explain why.
- * It is only a second opinion: it never changes the rule-based risk level.
- * Every failure (no server, timeout, 401, 429, bad JSON...) becomes "unavailable".
- */
+
 public class LlmClassifier implements AiClassifier {
 
     private static final int MAX_INPUT_CHARS = 1500;
@@ -70,7 +65,7 @@ public class LlmClassifier implements AiClassifier {
         }
     }
 
-    // ---------- prompt ----------
+   
 
     String buildBody(ScanItem item) {
         String kind = item.getType() == InputType.URL ? "URL" : "message (email/SMS)";
@@ -88,7 +83,7 @@ public class LlmClassifier implements AiClassifier {
                 + "{\"role\":\"user\",\"content\":" + Json.quote(text) + "}]}";
     }
 
-    // ---------- answer parsing ----------
+   
 
     static AiAssessment parse(String content) {
         AiVerdict verdict = null;
@@ -114,7 +109,7 @@ public class LlmClassifier implements AiClassifier {
         return new AiAssessment(verdict, explanation);
     }
 
-    // ---------- tiny JSON helpers (no external library) ----------
+  
 
     static final class Json {
         private Json() {}
@@ -136,7 +131,7 @@ public class LlmClassifier implements AiClassifier {
             return sb.append('"').toString();
         }
 
-        /** Returns the (unescaped) value of the first  "key":"..."  found, or null. */
+       
         static String extractString(String json, String key) {
             if (json == null) return null;
             String marker = "\"" + key + "\"";
@@ -180,7 +175,7 @@ public class LlmClassifier implements AiClassifier {
                     default: sb.append(n);
                 }
             }
-            return null; // unterminated
+            return null; 
         }
     }
 }

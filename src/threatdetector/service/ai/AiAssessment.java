@@ -1,6 +1,6 @@
 package threatdetector.service.ai;
 
-/** Secondary (second-opinion) result produced by the AI model. */
+
 public final class AiAssessment {
 
     private final AiVerdict verdict;
@@ -19,7 +19,7 @@ public final class AiAssessment {
     public AiVerdict getVerdict() { return verdict; }
     public String getExplanation() { return explanation; }
 
-    /** One line shown in the "Reasons" column. */
+   
     public String toReasonLine() {
         if (!isAvailable()) {
             return "AI second opinion: unavailable (" + explanation + ")";

@@ -23,7 +23,7 @@ class AiEnhancedAnalyzerTest {
         AiClassifier saysLow = item -> new AiAssessment(AiVerdict.LOW, "looks fine");
         ScanResult r = new AiEnhancedAnalyzer(new RuleBasedAnalyzer(), saysLow).analyze(PHISH);
 
-        assertEquals(rules, r.getLevel());                       // unchanged by AI
+        assertEquals(rules, r.getLevel());                       
         assertEquals(AiVerdict.LOW, r.getAi().getVerdict());
         assertTrue(r.getReasons().stream().anyMatch(s -> s.startsWith("AI second opinion: LOW")));
     }

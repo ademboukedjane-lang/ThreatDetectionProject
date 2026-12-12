@@ -50,7 +50,6 @@ public class CsvParserService {
 
         ParseReport report = new ParseReport();
 
-        // Excel may add a first line "sep=;"
         if (text.regionMatches(true, 0, "sep=", 0, 4)) {
             int nl = text.indexOf('\n');
             text = nl < 0 ? "" : text.substring(nl + 1);
@@ -59,7 +58,6 @@ public class CsvParserService {
         char delim = detectDelimiter(text);
         List<Rec> records = tokenize(text, delim, report);
 
-        // first non-empty record is the header
         int h = 0;
         while (h < records.size() && isBlank(records.get(h).fields)) {
             h++;
@@ -135,7 +133,6 @@ public class CsvParserService {
         }
     }
 
-    /** Looks at the first line (outside quotes) and picks the most frequent delimiter. */
     private static char detectDelimiter(String text) {
         int comma = 0, semi = 0, tab = 0;
         boolean q = false;
@@ -155,7 +152,6 @@ public class CsvParserService {
         return ',';
     }
 
-    /** RFC-4180 style tokenizer: returns one Rec per logical row, with its starting line number. */
     private static List<Rec> tokenize(String text, char delim, ParseReport report) {
         List<Rec> out = new ArrayList<>();
         List<String> fields = new ArrayList<>();

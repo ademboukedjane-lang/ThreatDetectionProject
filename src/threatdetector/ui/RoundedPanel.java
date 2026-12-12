@@ -6,7 +6,6 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.LayoutManager;
 
-/** Panel with rounded corners, a fill color and a border color. */
 public class RoundedPanel extends JPanel implements Theme.Themed {
     private Color fill;
     private Color border;

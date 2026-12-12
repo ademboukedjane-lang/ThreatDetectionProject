@@ -8,7 +8,7 @@ import java.awt.RadialGradientPaint;
 import java.awt.geom.Point2D;
 import java.util.Random;
 
-/** Animated "network" background: glowing blobs + moving dots linked by lines. */
+
 public final class AnimatedBackground {
     private static final int N = 55;
     private static final double LINK = 140;

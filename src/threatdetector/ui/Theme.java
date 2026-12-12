@@ -22,29 +22,21 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Rectangle;
 
-/** Colors, fonts and small painting helpers shared by all UI classes. */
 public final class Theme {
     private Theme() {}
 
-    // ------------------------------------------------------------------
-    //  Colour tokens. They are plain static fields that change when the
-    //  user picks another theme (see use(Palette) / remap(...)).
-    // ------------------------------------------------------------------
+   
     public static Color BG, PANEL, PANEL_DARK, FIELD, ROW_A, ROW_B, ROW_SEL, BORDER;
     public static Color ACCENT, CYAN, TEXT, MUTED;
-    /** Fill of the progress bars, color of the highlighted title words, text on accent buttons. */
     public static Color BAR, HILITE, ON_ACCENT;
-    /** Normal / hover / pressed fill of the secondary buttons, table header, bar track, scrollbar thumb, soft text. */
     public static Color BTN, BTN_HOVER, BTN_DOWN, HEADER, TRACK, THUMB, SOFT;
     public static boolean DARK = true;
 
-    // Risk colors are the same in every theme.
     public static final Color OK = new Color(34, 197, 94);
     public static final Color WARN = new Color(245, 158, 11);
     public static final Color DANGER = new Color(239, 68, 68);
     public static final Color UNKNOWN = new Color(148, 163, 184);
 
-    /** One complete color set. Order of the array = order of the TOKENS below. */
     public static final class Palette {
         public final String name;
         public final boolean dark;
@@ -55,7 +47,6 @@ public final class Theme {
             this.dark = dark;
             this.c = new Color[hex.length];
             for (int i = 0; i < hex.length; i++) c[i] = Color.decode(hex[i]);
-            // Every token must have its own value so that colors can be swapped by value.
             for (int i = 0; i < c.length; i++) {
                 for (int j = 0; j < i; j++) {
                     while (c[i].equals(c[j])) {

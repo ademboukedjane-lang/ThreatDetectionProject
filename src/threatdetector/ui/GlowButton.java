@@ -8,7 +8,7 @@ import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 
-/** Rounded button. primary = bright blue gradient (Scan), otherwise a dark outlined button. */
+
 public class GlowButton extends JButton {
     private final boolean primary;
 
@@ -42,7 +42,7 @@ public class GlowButton extends JButton {
             g2.drawRoundRect(0, 0, w, h, 18, 18);
             setForeground(on ? Theme.ON_ACCENT : Theme.mix(Theme.ON_ACCENT, Theme.PANEL, 0.45));
         } else {
-            // Same look in every state; only the text/border get a little dimmer when disabled.
+            
             g2.setColor(down ? Theme.BTN_DOWN : hover ? Theme.BTN_HOVER : Theme.BTN);
             g2.fillRoundRect(0, 0, w, h, 14, 14);
             g2.setColor(on ? Theme.mix(Theme.BORDER, Theme.ACCENT, hover ? 0.7 : 0.35) : Theme.BORDER);

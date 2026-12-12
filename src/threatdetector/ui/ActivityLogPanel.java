@@ -9,7 +9,7 @@ import java.awt.Font;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
-/** "Activity Log" card: timestamped lines. Call log() on the Swing thread. */
+
 public class ActivityLogPanel extends RoundedPanel {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
     private final JTextArea area = new JTextArea();

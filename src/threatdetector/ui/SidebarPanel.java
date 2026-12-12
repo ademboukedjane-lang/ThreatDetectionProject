@@ -17,7 +17,6 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.util.function.Consumer;
 
-/** Left navigation bar: logo, Home / History / Settings / About, "Stay Safe Online". */
 public class SidebarPanel extends JPanel {
 
     public SidebarPanel(Consumer<Icons.Nav> onNavigate) {

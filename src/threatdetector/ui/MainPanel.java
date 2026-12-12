@@ -76,14 +76,14 @@ public class MainPanel extends JPanel {
 
    private final AnimatedBackground background = new AnimatedBackground(this);
 
-    private int active;   // items queued or running (Swing thread only)
+    private int active;   
 
     private int batchTotal;
     private int batchDone;
     private boolean cancelRequested = false;
     private int analyzedDone;
 
-    // ================= CONSTRUCTOR =================
+    
 
     public MainPanel(ScanCoordinator coordinator, int workerCount) {
 
@@ -123,9 +123,7 @@ public class MainPanel extends JPanel {
         log.log("Ready. " + workerCount + " VEYTRIX(s).");
     }
     
-    //////////
-    /// 
-    /// 
+    
     private void onCancel() {
         if (active <= 0) {
             return;
@@ -137,7 +135,7 @@ public class MainPanel extends JPanel {
         log.log("Cancellation requested...");
     }
 
-    // ================= HEADER =================
+   
 
     private final JLabel title = new JLabel();
 
@@ -150,7 +148,7 @@ public class MainPanel extends JPanel {
                 + "<span style='color:" + hex(Theme.ACCENT) + "'>SMART THREAT DETECTION</span></html>";
     }
 
-    /** Next palette: swaps all colors in place (results, log and scan state are kept). */
+   
     private void switchTheme() {
         java.util.Map<Color, Color> map = Theme.use(Theme.next());
         Theme.remap(SwingUtilities.getWindowAncestor(this) != null
@@ -164,7 +162,7 @@ public class MainPanel extends JPanel {
 
     private final ThemeButton themeButton = new ThemeButton();
 
-    /** Round button in the top-right corner that cycles through the 3 themes. */
+   
     private static final class ThemeButton extends JButton {
         ThemeButton() {
             super(new Icons.ThemeIcon(24));
@@ -249,7 +247,7 @@ public class MainPanel extends JPanel {
         Icons.Robot robot = new Icons.Robot(92, 66);
         JLabel logo = new JLabel(robot);
 
-        // the guard robot keeps moving while it is on screen
+       
         javax.swing.Timer guard = new javax.swing.Timer(40, e -> {
             robot.tick();
             logo.repaint();
@@ -271,7 +269,7 @@ public class MainPanel extends JPanel {
         return header;
     }
 
-    // ================= BOTTOM =================
+    
 
     private JPanel buildBottom() {
 
@@ -301,7 +299,7 @@ public class MainPanel extends JPanel {
         return bottom;
     }
 
-    // ================= CSV BROWSE =================
+   
 
     private static File lastDir = null;
 
@@ -320,7 +318,7 @@ public class MainPanel extends JPanel {
         }
     }
 
-    // ================= CSV LOADING =================
+   
     public void loadCsv(File file) {
 
         input.setError(null, false);
@@ -370,7 +368,7 @@ public class MainPanel extends JPanel {
         }
     }
 
-    // ================= ADD (one item) =================
+ 
 
     private ScanItem readTypedItem() throws InvalidInputException {
 
@@ -407,7 +405,7 @@ public class MainPanel extends JPanel {
         }
     }
 
-    // ================= SCAN ALL =================
+   
 
     private void onScan() {
     	if (active > 0) {
@@ -446,7 +444,7 @@ public class MainPanel extends JPanel {
         }
     }
 
-    // ================= SCAN ONE ROW =================
+  
 
     private void onRowScan(ScanItem item) {
     	if (active > 0) {
@@ -466,7 +464,7 @@ public class MainPanel extends JPanel {
         log.log("Cancellation requested for item #" + item.getId());
     }
 
-    // ================= START SCAN =================
+   
 
     private void startScan(List<ScanItem> items) {
 
@@ -510,7 +508,7 @@ public class MainPanel extends JPanel {
             @Override
             public void onProgress(int done, int total) {
 
-                // Progress is updated when each item finishes.
+               
             }
 
             @Override
@@ -520,8 +518,7 @@ public class MainPanel extends JPanel {
             }
         };
 
-        // Run the coordinator outside the Swing thread.
-        Thread scanThread = new Thread(() -> {
+            Thread scanThread = new Thread(() -> {
 
             try {
 
@@ -550,7 +547,7 @@ public class MainPanel extends JPanel {
        scanThread.start();
     }
 
-    // ================= FINISHED ITEM =================
+   
 
     private void handleFinished(ScanResult result) {
 
@@ -584,7 +581,7 @@ public class MainPanel extends JPanel {
         }
     }
 
-    // ================= SHORT TEXT =================
+    
 
     private static String shorten(String text) {
 
@@ -599,7 +596,6 @@ public class MainPanel extends JPanel {
         return text.substring(0, 45) + "...";
     }
 
-    // ================= ANIMATED BACKGROUND =================
 
     @Override
     protected void paintComponent(Graphics g) {
@@ -641,7 +637,6 @@ public class MainPanel extends JPanel {
         private File current;
         private File[] result;
 
-        /** Shows the dialog and returns the chosen files, or null if cancelled. */
         public static File[] choose(Component parent, File startDir) {
             java.awt.Window owner = parent == null ? null : SwingUtilities.getWindowAncestor(parent);
             FileBrowser d = new FileBrowser(owner, startDir);
@@ -675,7 +670,6 @@ public class MainPanel extends JPanel {
             go(start, false);
         }
 
-        // ---------------------------------------------------------------- layout
 
         private JPanel buildToolbar() {
             back.setPreferredSize(new Dimension(46, 40));
@@ -851,7 +845,6 @@ public class MainPanel extends JPanel {
             list.add(b);
         }
 
-        // ---------------------------------------------------------------- logic
 
         private void go(File dir, boolean remember) {
             if (dir == null) return;
@@ -960,7 +953,6 @@ public class MainPanel extends JPanel {
             return String.format("%.1f MB", n / (1024.0 * 1024.0));
         }
 
-        // ---------------------------------------------------------------- table
 
         private static final class Model extends AbstractTableModel {
             private final String[] cols = {"Name", "Date modified", "Size"};
@@ -1004,7 +996,6 @@ public class MainPanel extends JPanel {
             }
         }
 
-        // ---------------------------------------------------------------- icons
 
         private static final class FolderIcon implements Icon {
             @Override public int getIconWidth() { return 24; }

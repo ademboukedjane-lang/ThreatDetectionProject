@@ -14,7 +14,6 @@ import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.geom.Arc2D;
 
-/** "Scan Summary" card: donut chart + legend with counts. */
 public class SummaryPanel extends RoundedPanel {
     private static final String[] NAMES = {"Low", "Medium", "High", "Not Verified"};
     private static final Color[] COLORS = {Theme.OK, Theme.WARN, Theme.DANGER, Theme.UNKNOWN};
@@ -57,7 +56,6 @@ public class SummaryPanel extends RoundedPanel {
         add(body, BorderLayout.CENTER);
     }
 
-    /** counts = {low, medium, high, notVerified}. */
     public void update(int[] c) {
         System.arraycopy(c, 0, counts, 0, 4);
         for (int i = 0; i < 4; i++) countLabels[i].setText(String.valueOf(counts[i]));

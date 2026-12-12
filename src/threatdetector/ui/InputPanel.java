@@ -23,7 +23,7 @@ public class InputPanel extends RoundedPanel {
 
     private final JRadioButton rUrl = radio("URL");
     private final JRadioButton rMsg = radio("Message");
-//    private final JRadioButton rCsv = radio("CSV File");
+
     private Mode currentMode = Mode.URL;
 
     private final HintTextField field = new HintTextField();
@@ -47,7 +47,7 @@ public class InputPanel extends RoundedPanel {
 
         group.add(rUrl);
         group.add(rMsg);
-//        group.add(rCsv);
+
 
         rUrl.setSelected(true);
 
@@ -62,9 +62,7 @@ public class InputPanel extends RoundedPanel {
         radios.add(javax.swing.Box.createHorizontalStrut(40));
 
         radios.add(rMsg);
-//        radios.add(javax.swing.Box.createHorizontalStrut(40));
-//
-//        radios.add(rCsv);
+
 
         RoundedPanel fieldBox = new RoundedPanel(
                 new BorderLayout(),
@@ -127,7 +125,7 @@ public class InputPanel extends RoundedPanel {
             currentMode = Mode.MESSAGE;
             applyMode();
         });
-//        rCsv.addActionListener(e -> applyMode());
+
 
         field.addActionListener(e -> add.doClick());
 
@@ -191,14 +189,14 @@ public class InputPanel extends RoundedPanel {
         applyMode();
     }
 
-    // Switches mode from code (also clears the field)
+   
    
 
     public String getText() {
         return field.getText();
     }
 
-    // Shows the chosen CSV file name inside the read-only field
+   
     public void showCsvFile(String label) {
         field.setText(label);
     }
@@ -248,7 +246,7 @@ public class InputPanel extends RoundedPanel {
         modeListener = c;
     }
 
-    // Text field that shows a gray hint while empty
+    
     private static final class HintTextField extends JTextField {
 
         private String hint = "";
@@ -263,7 +261,7 @@ public class InputPanel extends RoundedPanel {
             setFont(Theme.font(Font.PLAIN, 16));
         }
 
-        // typed text and cursor always follow the current theme
+       
         @Override
         public Color getForeground() {
             return Theme.TEXT;

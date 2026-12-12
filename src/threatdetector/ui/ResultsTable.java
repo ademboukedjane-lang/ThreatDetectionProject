@@ -138,12 +138,10 @@ public class ResultsTable extends RoundedPanel {
 
         sorter = new TableRowSorter<>(model);
         for (int i = 0; i < COLUMNS.length; i++) {
-            sorter.setSortable(i, false);   // filtering only, no sorting
-        }
-        sorter.setSortsOnUpdates(true);     // re-filter when a result arrives
+            sorter.setSortable(i, false);           }
+        sorter.setSortsOnUpdates(true);    
         table.setRowSorter(sorter);
 
-        // click on the "Scan" button of a row
         table.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -174,7 +172,6 @@ public class ResultsTable extends RoundedPanel {
 
         table.setDefaultRenderer(Object.class, new CellRenderer());
 
-        // tooltips stay visible as long as the mouse stays on the cell
         javax.swing.ToolTipManager.sharedInstance().setDismissDelay(Integer.MAX_VALUE);
         table.getTableHeader().setDefaultRenderer(new HeaderRenderer());
         table.getTableHeader().setReorderingAllowed(false);
@@ -203,7 +200,6 @@ public class ResultsTable extends RoundedPanel {
         updateChipCounts();
     }
 
-    // ================= API =================
 
     public void addItem(ScanItem item) {
         if (item == null) return;
@@ -264,7 +260,6 @@ public class ResultsTable extends RoundedPanel {
     }
 
     
-    /** Rows that were never scanned or whose scan was cancelled. */
     public List<ScanItem> pendingItems() {
 
         List<ScanItem> list = new ArrayList<>();
@@ -298,7 +293,6 @@ public class ResultsTable extends RoundedPanel {
         refresh(item);
     }
 
-    /** Puts a finished row back to "Pending" so it can be scanned again. */
     public void resetRow(ScanItem item) {
         Row r = find(item);
         if (r == null) return;
@@ -482,12 +476,11 @@ public class ResultsTable extends RoundedPanel {
             Graphics2D g2 = Theme.aa(g);
             int w = getWidth() - 1, h = getHeight() - 1;
 
-            setForeground(Theme.TEXT);   // readable in every theme
+            setForeground(Theme.TEXT);   
 
             Color line = color;
             Color fill = new Color(color.getRed(), color.getGreen(), color.getBlue(), 90);
 
-            // "All" follows the current theme: dark green in Emerald, blue in the others
             if (name.equals("All")) {
                 fill = Theme.current() == Theme.EMERALD
                         ? new Color(17, 94, 89)
@@ -507,7 +500,6 @@ public class ResultsTable extends RoundedPanel {
         }
     }
 
-    // ================= INTERNALS =================
 
     private Row find(ScanItem item) {
         if (item == null) return null;
@@ -535,7 +527,6 @@ public class ResultsTable extends RoundedPanel {
                 : "Waiting...";
     }
 
-    // Tooltip: rule reasons on top, AI opinion in its own highlighted block
     private static String aiToolTip(ScanResult result) {
         StringBuilder html = new StringBuilder("<html><body style='width:320px'><b>Rules</b>");
 
@@ -568,7 +559,6 @@ public class ResultsTable extends RoundedPanel {
                 .replace(">", "&gt;");
     }
 
-    // ================= ROW =================
 
     private static final class Row {
         final ScanItem item;
@@ -583,7 +573,6 @@ public class ResultsTable extends RoundedPanel {
         }
     }
 
-    // ================= TABLE MODEL =================
 
     private static final class Model extends AbstractTableModel {
     	final List<Row> rows = new ArrayList<>();
@@ -615,7 +604,6 @@ public class ResultsTable extends RoundedPanel {
         }
     }
 
-    // ================= HEADER RENDERER =================
 
     private static final class HeaderRenderer
             extends DefaultTableCellRenderer {
@@ -651,7 +639,6 @@ public class ResultsTable extends RoundedPanel {
         }
     }
 
-    // ================= CELL RENDERER =================
 
     private static final class CellRenderer
             implements TableCellRenderer {
@@ -675,7 +662,6 @@ public class ResultsTable extends RoundedPanel {
                     ? Theme.ROW_SEL
                     : (row % 2 == 0 ? Theme.ROW_A : Theme.ROW_B);
 
-            // Risk column
             if (col == 3) {
                 RiskLevel level =
                         r.result == null
@@ -686,13 +672,11 @@ public class ResultsTable extends RoundedPanel {
                 return pill;
             }
 
-            // Action column
             if (col == ACTION_COL) {
                 action.set(bg, r);
                 return action;
             }
 
-            // Status column
             if (col == 4) {
                 status.set(bg, r.status, r.progress);
                 return status;
@@ -725,7 +709,6 @@ public class ResultsTable extends RoundedPanel {
                 default:
                     s = reasonText(r);
 
-                    // show the AI opinion first so it is not cut off
                     if (r.result != null && r.result.getAi() != null) {
                         s = "AI: " + r.result.getAi().getVerdict() + "  |  " + s;
                     }
@@ -748,7 +731,6 @@ public class ResultsTable extends RoundedPanel {
         }
     }
 
-    // ================= CELL BASE =================
 
     private abstract static class CellBase extends JComponent {
 
@@ -769,7 +751,6 @@ public class ResultsTable extends RoundedPanel {
         abstract void paintCell(Graphics2D g2);
     }
 
-    // ================= RISK CELL =================
 
     private static final class PillCell extends CellBase {
 
@@ -837,7 +818,6 @@ public class ResultsTable extends RoundedPanel {
         }
     }
 
-    // ================= STATUS CELL =================
 
     private static final class StatusCell extends CellBase {
 
@@ -945,7 +925,6 @@ public class ResultsTable extends RoundedPanel {
         }
     }
 
-    // ================= ACTION CELL =================
 
     private static final class ActionCell extends CellBase {
 
@@ -991,7 +970,6 @@ public class ResultsTable extends RoundedPanel {
         }
     }
 
-    // ================= GLOBAL PROGRESS =================
 
     private static final class GlobalBar extends JComponent {
 

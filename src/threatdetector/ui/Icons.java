@@ -12,11 +12,10 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
 
-/** All icons are painted with Java2D so no image files are needed. */
 public final class Icons {
     private Icons() {}
 
-    /** Shield with a padlock or a check mark inside. */
+   
     public static final class Shield implements Icon {
         private final int w, h;
         private final boolean lock;
@@ -67,7 +66,7 @@ public final class Icons {
 
     public enum Nav { HOME, HISTORY, SETTINGS, ABOUT }
 
-    /** Small white icons for the sidebar buttons. */
+    
     public static final class NavIcon implements Icon {
         private final Nav kind;
 
@@ -131,15 +130,12 @@ public final class Icons {
     }
 
 
-    /**
-     * Logo: a small security robot aiming a blaster at a target (the threat).
-     * Drawn on a 100 x 72 grid and scaled to w x h.
-     */
+    
     public static final class Robot implements Icon {
         private final int w, h;
-        private double phase;   // animation time
+        private double phase;  
 
-        /** Advances the guard animation by one frame. */
+        
         public void tick() { phase += 0.07; }
 
         public Robot(int w, int h) {
@@ -167,11 +163,11 @@ public final class Icons {
 
             BasicStroke thin = new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
 
-            double look = Math.sin(phase) * 2.2;          // head looks left / right
-            double aim = Math.sin(phase * 0.7) * 0.13;    // weapon sweeps up / down
+            double look = Math.sin(phase) * 2.2;          
+            double aim = Math.sin(phase * 0.7) * 0.13;   
             java.awt.geom.AffineTransform still = g2.getTransform();
 
-            // ---- target + laser (drawn first, behind the robot) ----
+        
             g2.rotate(aim, 45, 38);
             g2.setStroke(new BasicStroke(1.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1f, new float[] {3f, 2.5f}, 0f));
             g2.setColor(new Color(hot.getRed(), hot.getGreen(), hot.getBlue(), 230));
@@ -188,24 +184,23 @@ public final class Icons {
 
             g2.setTransform(still);
 
-            // ---- legs ----
+         
             g2.setColor(metalDark);
             g2.fill(new RoundRectangle2D.Double(21, 56, 8, 14, 3, 3));
             g2.fill(new RoundRectangle2D.Double(35, 56, 8, 14, 3, 3));
             g2.fill(new RoundRectangle2D.Double(18, 67, 14, 5, 3, 3));
             g2.fill(new RoundRectangle2D.Double(32, 67, 14, 5, 3, 3));
 
-            // ---- back arm (hangs down) ----
+            
             g2.setColor(metalDark);
             g2.fill(new RoundRectangle2D.Double(10, 36, 7, 18, 5, 5));
 
-            // ---- body ----
             g2.setPaint(new GradientPaint(0, 32, metal, 0, 58, metalDark));
             g2.fill(new RoundRectangle2D.Double(15, 32, 34, 27, 9, 9));
             g2.setColor(edge);
             g2.setStroke(thin);
             g2.draw(new RoundRectangle2D.Double(15, 32, 34, 27, 9, 9));
-            // chest lamp
+            
             g2.setColor(glow);
             g2.fill(new Ellipse2D.Double(29, 40, 6, 6));
             g2.setColor(new Color(glow.getRed(), glow.getGreen(), glow.getBlue(), 90));
@@ -213,7 +208,7 @@ public final class Icons {
             g2.setColor(edge);
             g2.draw(new java.awt.geom.Line2D.Double(22, 52, 42, 52));
 
-            // ---- neck + head ----
+           
             g2.setColor(metalDark);
             g2.fill(new RoundRectangle2D.Double(28, 27, 8, 6, 2, 2));
             java.awt.geom.AffineTransform body0 = g2.getTransform();
@@ -222,17 +217,17 @@ public final class Icons {
             g2.fill(new RoundRectangle2D.Double(17, 8, 30, 20, 9, 9));
             g2.setColor(edge);
             g2.draw(new RoundRectangle2D.Double(17, 8, 30, 20, 9, 9));
-            // antenna
+            
             g2.draw(new java.awt.geom.Line2D.Double(32, 8, 32, 2.5));
             g2.setColor(hot);
             g2.fill(new Ellipse2D.Double(29.8, 0, 4.4, 4.4));
-            // visor + eyes
+            
             g2.setColor(Theme.DARK ? Theme.BG : new Color(15, 23, 42));
             g2.fill(new RoundRectangle2D.Double(21, 13, 22, 9, 6, 6));
             g2.setColor(glow);
             g2.fill(new Ellipse2D.Double(25 + look, 15.2, 4.6, 4.6));
             g2.fill(new Ellipse2D.Double(34.4 + look, 15.2, 4.6, 4.6));
-            // ear bolts
+            
             g2.setColor(edge);
             g2.fill(new RoundRectangle2D.Double(13.5, 15, 3.5, 6, 2, 2));
             g2.fill(new RoundRectangle2D.Double(47, 15, 3.5, 6, 2, 2));
@@ -240,7 +235,7 @@ public final class Icons {
             g2.setTransform(body0);
             g2.rotate(aim, 45, 38);
 
-            // ---- shooting arm (straight, aiming at the target) ----
+           
             Path2D arm = new Path2D.Double();
             arm.moveTo(44, 36);
             arm.lineTo(57, 33.5);
@@ -252,11 +247,11 @@ public final class Icons {
             g2.setColor(edge);
             g2.draw(arm);
             g2.setColor(metal);
-            g2.fill(new Ellipse2D.Double(41, 34, 8, 8));       // shoulder joint
+            g2.fill(new Ellipse2D.Double(41, 34, 8, 8));       
             g2.setColor(edge);
             g2.draw(new Ellipse2D.Double(41, 34, 8, 8));
 
-            // ---- blaster ----
+           
             Path2D body = new Path2D.Double();
             body.moveTo(55, 30);
             body.lineTo(70, 27.5);
@@ -268,7 +263,7 @@ public final class Icons {
             g2.fill(body);
             g2.setColor(edge);
             g2.draw(body);
-            // grip
+         
             Path2D grip = new Path2D.Double();
             grip.moveTo(57, 36.5);
             grip.lineTo(62.5, 35.5);
@@ -279,7 +274,7 @@ public final class Icons {
             g2.fill(grip);
             g2.setColor(edge);
             g2.draw(grip);
-            // barrel tip + muzzle flash
+           
             g2.setColor(glow);
             g2.fill(new RoundRectangle2D.Double(69.5, 28, 4, 5, 2, 2));
             g2.setColor(new Color(hot.getRed(), hot.getGreen(), hot.getBlue(), 120));
@@ -291,7 +286,7 @@ public final class Icons {
         }
     }
 
-    /** Small "paint palette" icon for the theme button. */
+   
     public static final class ThemeIcon implements Icon {
         private final int size;
 
@@ -306,7 +301,7 @@ public final class Icons {
             g2.translate(x, y);
             double d = size - 4;
             Ellipse2D circle = new Ellipse2D.Double(2, 2, d, d);
-            // left half = dark, right half = light  (dark / light theme symbol)
+           
             g2.setColor(Theme.TEXT);
             g2.fill(new Arc2D.Double(2, 2, d, d, 90, 180, Arc2D.PIE));
             g2.setColor(Theme.ACCENT);
@@ -318,7 +313,7 @@ public final class Icons {
         }
     }
 
-    /** Round radio indicator that follows the button's selected state. */
+   
     public static final class Radio implements Icon {
         @Override public int getIconWidth() { return 24; }
         @Override public int getIconHeight() { return 24; }

@@ -12,7 +12,7 @@ public class ScanResult {
 	    private final int score;
 	    private final List<String> reasons;
 	    private final ScanStatus status;
-	    private final AiAssessment ai;   // secondary opinion, may be null
+	    private final AiAssessment ai;  
 
 	    public ScanResult(ScanItem item, RiskLevel level, int score,
 	                      List<String> reasons, ScanStatus status) {
@@ -30,12 +30,10 @@ public class ScanResult {
 	        this.status = status;
 	    }
 
-	    /** Résultat normal: le niveau est déduit du score. */
 	    public static ScanResult done(ScanItem item, int score, List<String> reasons) {
 	        return new ScanResult(item, RiskLevel.fromScore(score), score, reasons, ScanStatus.DONE);
 	    }
 
-	    /** Échec / impossible de vérifier => NOT_VERIFIED (jamais LOW/Safe). */
 	    public static ScanResult notVerified(ScanItem item, String reason) {
 	        List<String> r = new ArrayList<>();
 	        r.add(reason == null || reason.isBlank() ? "Unable to verify" : reason);

@@ -8,12 +8,6 @@ import threatdetector.model.ScanResult;
 import threatdetector.model.ScanStatus;
 import threatdetector.service.ThreatAnalyze;
 
-/**
- * Decorator: runs the primary analyzer (rules), then asks the AI for a SECONDARY opinion.
- * The primary risk level is never changed by the AI; the AI only adds an explanation line.
- * If the AI fails, the result is returned exactly as the primary analyzer produced it
- * (plus a note saying the AI was unavailable).
- */
 public class AiEnhancedAnalyzer implements ThreatAnalyze {
 
     private final ThreatAnalyze primary;
@@ -30,13 +24,13 @@ public class AiEnhancedAnalyzer implements ThreatAnalyze {
         ScanResult base = primary.analyze(item);
 
         if (ai == null || base.getStatus() != ScanStatus.DONE) {
-            return base;   // nothing to second-guess
+            return base;  
         }
 
         AiAssessment second;
         try {
             second = ai.assess(item);
-        } catch (RuntimeException e) {          // defensive: classifier must not throw
+        } catch (RuntimeException e) {          
             second = AiAssessment.unavailable("error");
         }
 
