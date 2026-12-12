@@ -82,10 +82,11 @@ public final class Theme {
             "#EFF6FF", "#E0ECFF", "#CFE2FF", "#E8F0FE", "#E6ECF5", "#B6C4D9", "#1D4ED8");
 
     public static final Palette EMERALD = new Palette("Midnight Emerald", true,
-            "#090D16", "#111827", "#10B981", "#6366F1", "#F3F4F6", "#243447", "#0C121E", "#0A101B",
-            "#0E1522", "#131C2D", "#12332E", "#9CA3AF", "#6366F1", "#10B981", "#04201A",
-            "#172033", "#1F2B44", "#0F1727", "#16202F", "#1F2937", "#374151", "#6EE7B7");
-
+            "#090D16", "#10251F", "#00D878", "#34E6A0", "#F3F4F6", "#245443",
+            "#0B1915", "#10231C", "#123027", "#183A2D", "#20513C",
+            "#9CA3AF", "#00D878", "#00D878", "#042016",
+            "#164B37", "#1D6548", "#103B2D", "#087F52",
+            "#1F4938", "#287052", "#A7F3D0");
     public static final Palette[] PALETTES = { OBSIDIAN, ALABASTER, EMERALD };
 
     private static Palette current;
@@ -213,7 +214,7 @@ public final class Theme {
         g.fillRoundRect(x, y, w, h, h, h);
         int fill = Math.max(0, Math.min(100, percent)) * w / 100;
         if (fill > 0) {
-            g.setColor(BAR);
+            g.setColor(ACCENT);
             g.fillRoundRect(x, y, Math.max(fill, h), h, h, h);
         }
     }

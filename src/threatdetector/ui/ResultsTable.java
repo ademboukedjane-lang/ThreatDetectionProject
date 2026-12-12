@@ -114,6 +114,10 @@ public class ResultsTable extends RoundedPanel {
 
                 Row row = model.rows.get(convertRowIndexToModel(r));
 
+                if (c == 5 && row.result != null && row.result.getAi() != null) {
+                    return aiToolTip(row.result);
+                }
+
                 String text = c == 1
                         ? row.item.getContent()
                         : reasonText(row);
@@ -169,6 +173,9 @@ public class ResultsTable extends RoundedPanel {
         });
 
         table.setDefaultRenderer(Object.class, new CellRenderer());
+
+        // tooltips stay visible as long as the mouse stays on the cell
+        javax.swing.ToolTipManager.sharedInstance().setDismissDelay(Integer.MAX_VALUE);
         table.getTableHeader().setDefaultRenderer(new HeaderRenderer());
         table.getTableHeader().setReorderingAllowed(false);
         table.getTableHeader().setPreferredSize(new Dimension(0, 38));
@@ -457,8 +464,7 @@ public class ResultsTable extends RoundedPanel {
             setBorderPainted(false);
             setFocusPainted(false);
             setFont(Theme.font(Font.BOLD, 13));
-            setForeground(Color.WHITE);
-            setBorder(Theme.pad(5, 14, 5, 14));
+            setForeground(Theme.DARK ? Color.WHITE : Color.BLACK);            setBorder(Theme.pad(5, 14, 5, 14));
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
             addActionListener(e -> {
@@ -476,14 +482,24 @@ public class ResultsTable extends RoundedPanel {
             Graphics2D g2 = Theme.aa(g);
             int w = getWidth() - 1, h = getHeight() - 1;
 
-            if (isSelected()) {
-                g2.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), 90));
-            } else {
-                g2.setColor(new Color(10, 36, 90));
+            setForeground(Theme.TEXT);   // readable in every theme
+
+            Color line = color;
+            Color fill = new Color(color.getRed(), color.getGreen(), color.getBlue(), 90);
+
+            // "All" follows the current theme: dark green in Emerald, blue in the others
+            if (name.equals("All")) {
+                fill = Theme.current() == Theme.EMERALD
+                        ? new Color(17, 94, 89)
+                        : new Color(37, 99, 235);
+                line = fill;
+                if (isSelected()) setForeground(Color.WHITE);
             }
+
+            g2.setColor(isSelected() ? fill : Theme.PANEL_DARK);
             g2.fillRoundRect(0, 0, w, h, h, h);
 
-            g2.setColor(isSelected() ? color : Theme.BORDER);
+            g2.setColor(isSelected() ? line : Theme.BORDER);
             g2.drawRoundRect(0, 0, w, h, h, h);
 
             g2.dispose();
@@ -517,6 +533,31 @@ public class ResultsTable extends RoundedPanel {
         return r.status == ScanStatus.RUNNING
                 ? "Analyzing..."
                 : "Waiting...";
+    }
+
+    // Tooltip: rule reasons on top, AI opinion in its own highlighted block
+    private static String aiToolTip(ScanResult result) {
+        StringBuilder html = new StringBuilder("<html><body style='width:320px'><b>Rules</b>");
+
+        for (String reason : result.getReasons()) {
+            if (!reason.startsWith("AI second opinion") && !reason.startsWith("(AI and rules")) {
+                html.append("<br>&bull; ").append(escape(reason));
+            }
+        }
+
+        html.append("<hr><b style='color:#6D28D9'>AI opinion: ")
+            .append(result.getAi().getVerdict())
+            .append("</b><br>")
+            .append(escape(result.getAi().getExplanation()));
+
+        if (result.getAi().isAvailable()
+                && !result.getAi().getVerdict().name().equals(result.getLevel().name())) {
+            html.append("<br><i>AI and rules disagree: rules say ")
+                .append(result.getLevel())
+                .append("</i>");
+        }
+
+        return html.append("</body></html>").toString();
     }
 
     private static String escape(String s) {
@@ -593,15 +634,9 @@ public class ResultsTable extends RoundedPanel {
                     t, v, s, f, r, c
             );
 
-            setBackground(new Color(12, 40, 100));
+            setBackground(Theme.HEADER);
             setForeground(Color.WHITE);
             setFont(Theme.font(Font.BOLD, 15));
-
-            setHorizontalAlignment(
-                    c == 1 || c == 5
-                    ? SwingConstants.LEFT
-                    : SwingConstants.CENTER
-            );
 
             setBorder(
                     javax.swing.BorderFactory.createCompoundBorder(
@@ -675,6 +710,7 @@ public class ResultsTable extends RoundedPanel {
 
                 case 1:
                     s = r.item.getContent();
+                    align = SwingConstants.CENTER;
                     break;
 
                 case 2:
@@ -682,12 +718,18 @@ public class ResultsTable extends RoundedPanel {
                             ? "URL"
                             : "MESSAGE";
 
-                    fg = new Color(120, 190, 255);
+                    fg = Theme.CYAN;
                     align = SwingConstants.CENTER;
                     break;
 
                 default:
                     s = reasonText(r);
+
+                    // show the AI opinion first so it is not cut off
+                    if (r.result != null && r.result.getAi() != null) {
+                        s = "AI: " + r.result.getAi().getVerdict() + "  |  " + s;
+                    }
+                    align = SwingConstants.CENTER;
 
                     if (r.result == null) {
                         fg = Theme.MUTED;
@@ -933,10 +975,10 @@ public class ResultsTable extends RoundedPanel {
             int x = (getWidth() - w) / 2;
             int y = (getHeight() - h) / 2;
 
-            g2.setColor(enabled ? new Color(20, 110, 230) : new Color(30, 55, 100));
+            g2.setColor(enabled ? Theme.ACCENT : Theme.PANEL_DARK);
             g2.fillRoundRect(x, y, w, h, 14, 14);
 
-            g2.setColor(enabled ? new Color(120, 190, 255) : Theme.BORDER);
+            g2.setColor(enabled ? Theme.CYAN : Theme.BORDER);
             g2.drawRoundRect(x, y, w, h, 14, 14);
 
             g2.setFont(Theme.font(Font.BOLD, 13));

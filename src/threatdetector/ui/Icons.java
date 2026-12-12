@@ -47,14 +47,14 @@ public final class Icons {
             g2.setColor(Theme.ACCENT);
             g2.setStroke(new BasicStroke(Math.max(2f, w / 18f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
             g2.draw(p);
-            g2.setColor(new Color(60, 170, 255));
+            g2.setColor(Theme.CYAN);
             if (lock) {
                 double bw = w * 0.38, bh = h * 0.26;
                 double bx = (w - bw) / 2, by = h * 0.42;
                 g2.fill(new RoundRectangle2D.Double(bx, by, bw, bh, 6, 6));
                 g2.setStroke(new BasicStroke(w / 14f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 g2.draw(new Arc2D.Double(bx + bw * 0.15, by - bh * 0.7, bw * 0.7, bh * 1.1, 0, 180, Arc2D.OPEN));
-                g2.setColor(new Color(5, 25, 80));
+                g2.setColor(Theme.PANEL_DARK);
                 g2.fill(new Ellipse2D.Double(w / 2.0 - 3, by + bh * 0.3, 6, 6));
             } else {
                 g2.setStroke(new BasicStroke(w / 8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
@@ -137,6 +137,10 @@ public final class Icons {
      */
     public static final class Robot implements Icon {
         private final int w, h;
+        private double phase;   // animation time
+
+        /** Advances the guard animation by one frame. */
+        public void tick() { phase += 0.07; }
 
         public Robot(int w, int h) {
             this.w = w;
@@ -163,7 +167,12 @@ public final class Icons {
 
             BasicStroke thin = new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
 
+            double look = Math.sin(phase) * 2.2;          // head looks left / right
+            double aim = Math.sin(phase * 0.7) * 0.13;    // weapon sweeps up / down
+            java.awt.geom.AffineTransform still = g2.getTransform();
+
             // ---- target + laser (drawn first, behind the robot) ----
+            g2.rotate(aim, 45, 38);
             g2.setStroke(new BasicStroke(1.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1f, new float[] {3f, 2.5f}, 0f));
             g2.setColor(new Color(hot.getRed(), hot.getGreen(), hot.getBlue(), 230));
             g2.draw(new java.awt.geom.Line2D.Double(73, 29, 88, 22));
@@ -176,6 +185,8 @@ public final class Icons {
             g2.draw(new java.awt.geom.Line2D.Double(82, 22, 86, 22));
             g2.draw(new java.awt.geom.Line2D.Double(98, 22, 100, 22));
             g2.fill(new Ellipse2D.Double(91, 21, 2, 2));
+
+            g2.setTransform(still);
 
             // ---- legs ----
             g2.setColor(metalDark);
@@ -205,6 +216,8 @@ public final class Icons {
             // ---- neck + head ----
             g2.setColor(metalDark);
             g2.fill(new RoundRectangle2D.Double(28, 27, 8, 6, 2, 2));
+            java.awt.geom.AffineTransform body0 = g2.getTransform();
+            g2.translate(look * 0.6, 0);
             g2.setPaint(new GradientPaint(0, 8, metal, 0, 28, metalDark));
             g2.fill(new RoundRectangle2D.Double(17, 8, 30, 20, 9, 9));
             g2.setColor(edge);
@@ -217,12 +230,15 @@ public final class Icons {
             g2.setColor(Theme.DARK ? Theme.BG : new Color(15, 23, 42));
             g2.fill(new RoundRectangle2D.Double(21, 13, 22, 9, 6, 6));
             g2.setColor(glow);
-            g2.fill(new Ellipse2D.Double(25, 15.2, 4.6, 4.6));
-            g2.fill(new Ellipse2D.Double(34.4, 15.2, 4.6, 4.6));
+            g2.fill(new Ellipse2D.Double(25 + look, 15.2, 4.6, 4.6));
+            g2.fill(new Ellipse2D.Double(34.4 + look, 15.2, 4.6, 4.6));
             // ear bolts
             g2.setColor(edge);
             g2.fill(new RoundRectangle2D.Double(13.5, 15, 3.5, 6, 2, 2));
             g2.fill(new RoundRectangle2D.Double(47, 15, 3.5, 6, 2, 2));
+
+            g2.setTransform(body0);
+            g2.rotate(aim, 45, 38);
 
             // ---- shooting arm (straight, aiming at the target) ----
             Path2D arm = new Path2D.Double();

@@ -147,7 +147,7 @@ public class MainPanel extends JPanel {
 
     private static String titleHtml() {
         return "<html><span style='color:" + hex(Theme.TEXT) + "'>ThreatGuard- </span>"
-                + "<span style='color:" + hex(Theme.HILITE) + "'>SMART THREAT DETECTION</span></html>";
+                + "<span style='color:" + hex(Theme.ACCENT) + "'>SMART THREAT DETECTION</span></html>";
     }
 
     /** Next palette: swaps all colors in place (results, log and scan state are kept). */
@@ -246,7 +246,18 @@ public class MainPanel extends JPanel {
         JPanel header = new JPanel(new BorderLayout());
         header.setOpaque(false);
 
-        JLabel logo = new JLabel(new Icons.Robot(92, 66));
+        Icons.Robot robot = new Icons.Robot(92, 66);
+        JLabel logo = new JLabel(robot);
+
+        // the guard robot keeps moving while it is on screen
+        javax.swing.Timer guard = new javax.swing.Timer(40, e -> {
+            robot.tick();
+            logo.repaint();
+        });
+        logo.addHierarchyListener(e -> {
+            if (logo.isDisplayable()) guard.start();
+            else guard.stop();
+        });
         logo.setBorder(Theme.pad(0, 0, 0, 14));
 
         JPanel left = new JPanel(new BorderLayout());

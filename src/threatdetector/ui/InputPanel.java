@@ -7,7 +7,6 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.GridBagLayout;
 import java.util.function.Consumer;
 
 import javax.swing.ButtonGroup;
@@ -40,7 +39,7 @@ public class InputPanel extends RoundedPanel {
 
     public InputPanel() {
 
-        super(new BorderLayout(16, 0), Theme.PANEL, Theme.BORDER, 18);
+        super(new BorderLayout(16, 8), Theme.PANEL, Theme.BORDER, 18);
 
         setBorder(Theme.pad(12, 14, 12, 14));
 
@@ -110,24 +109,14 @@ public class InputPanel extends RoundedPanel {
         box.add(fieldRow, BorderLayout.CENTER);
         box.add(error, BorderLayout.SOUTH);
 
-        JPanel left = new JPanel(new BorderLayout(0, 8));
-        left.setOpaque(false);
-
-        left.add(title, BorderLayout.NORTH);
-        left.add(box, BorderLayout.CENTER);
-
-        add(left, BorderLayout.CENTER);
+        add(title, BorderLayout.NORTH);
+        add(box, BorderLayout.CENTER);
 
         scan.setIcon(new Icons.Magnifier());
         scan.setIconTextGap(12);
         scan.setPreferredSize(new Dimension(230, 80));
 
-        JPanel scanWrap = new JPanel(new GridBagLayout());
-        scanWrap.setOpaque(false);
-
-        scanWrap.add(scan);
-
-        add(scanWrap, BorderLayout.EAST);
+        add(scan, BorderLayout.EAST);
 
         rUrl.addActionListener(e -> {
             currentMode = Mode.URL;
