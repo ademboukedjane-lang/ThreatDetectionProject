@@ -60,8 +60,7 @@ public final class Theme {
         }
     }
 
-    // BG, PANEL, ACCENT, CYAN(second accent), TEXT, BORDER, PANEL_DARK, FIELD, ROW_A, ROW_B, ROW_SEL,
-    // MUTED, BAR, HILITE, ON_ACCENT, BTN, BTN_HOVER, BTN_DOWN, HEADER, TRACK, THUMB, SOFT
+    
     public static final Palette OBSIDIAN = new Palette("Obsidian Blue", true,
             "#0B0F19", "#151C2C", "#3B82F6", "#06B6D4", "#F8FAFC", "#2A3F66", "#0F1524", "#0D1320",
             "#111828", "#17203A", "#1E3A6B", "#94A3B8", "#06B6D4", "#06B6D4", "#FFFFFF",
@@ -89,7 +88,6 @@ public final class Theme {
             String saved = java.util.prefs.Preferences.userNodeForPackage(Theme.class).get(PREF_KEY, OBSIDIAN.name);
             for (Palette p : PALETTES) if (p.name.equals(saved)) start = p;
         } catch (RuntimeException ignored) {
-            // preferences not available: keep the default
         }
         use(start);
     }
@@ -103,7 +101,6 @@ public final class Theme {
         return PALETTES[0];
     }
 
-    /** Switches every token to the given palette. Returns old color -> new color for remap(). */
     public static Map<Color, Color> use(Palette p) {
         Map<Color, Color> map = new HashMap<>();
         Color[] old = current == null ? null : tokens();
@@ -124,7 +121,6 @@ public final class Theme {
         try {
             java.util.prefs.Preferences.userNodeForPackage(Theme.class).put(PREF_KEY, p.name);
         } catch (RuntimeException ignored) {
-            // not saved
         }
         return map;
     }
@@ -134,7 +130,6 @@ public final class Theme {
                 MUTED, BAR, HILITE, ON_ACCENT, BTN, BTN_HOVER, BTN_DOWN, HEADER, TRACK, THUMB, SOFT };
     }
 
-    /** Implemented by components that keep their own copy of a theme color. */
     public interface Themed {
         void recolor(Map<Color, Color> map);
     }
@@ -144,7 +139,6 @@ public final class Theme {
         return n == null ? c : n;
     }
 
-    /** Walks the component tree and replaces old theme colors by the new ones. */
     public static void remap(Component root, Map<Color, Color> map) {
         if (root == null) return;
         root.setForeground(swap(root.getForeground(), map));
@@ -170,7 +164,6 @@ public final class Theme {
         root.repaint();
     }
 
-    /** Blend a toward b (t = 0 gives a, t = 1 gives b). */
     public static Color mix(Color a, Color b, double t) {
         return new Color(
                 (int) Math.round(a.getRed() + (b.getRed() - a.getRed()) * t),

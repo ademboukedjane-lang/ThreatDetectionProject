@@ -51,9 +51,9 @@ public class ResultsTable extends RoundedPanel {
 
     private final Model model = new Model();
     private final JTable table;
-    private final JLabel counter = new JLabel("0 / 0");
+    private final JLabel counter = new StatLabel("0 / 0");
     private final GlobalBar globalBar = new GlobalBar();
-    private final JLabel analyzedCounter = new JLabel("0 / 0");
+    private final JLabel analyzedCounter = new StatLabel("0 / 0");
     private final GlobalBar analyzedBar = new GlobalBar();
     private final GlowButton clearButton = new GlowButton("Clear", false);
 
@@ -82,11 +82,11 @@ public class ResultsTable extends RoundedPanel {
 
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         right.setOpaque(false);
-        right.add(new JLabel("Tasks:"));
+        right.add(new StatLabel("Tasks:"));
         right.add(counter);
         right.add(globalBar);
 
-        right.add(new JLabel("Analyzed:"));
+        right.add(new StatLabel("Analyzed:"));
         right.add(analyzedCounter);
         right.add(analyzedBar);
 
@@ -384,7 +384,6 @@ public class ResultsTable extends RoundedPanel {
         analyzedBar.setValue(value);
     }
 
-    // ================= FILTER =================
 
     private JPanel buildFilters() {
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
@@ -970,6 +969,18 @@ public class ResultsTable extends RoundedPanel {
         }
     }
 
+
+    // "Tasks" / "Analyzed" text: white on the dark themes, black on the light one
+    private static final class StatLabel extends JLabel {
+        StatLabel(String text) {
+            super(text);
+        }
+
+        @Override
+        public Color getForeground() {
+            return Theme.DARK ? Color.WHITE : Theme.TEXT;
+        }
+    }
 
     private static final class GlobalBar extends JComponent {
 
